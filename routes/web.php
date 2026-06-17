@@ -1,0 +1,105 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\TrainerController;
+use App\Http\Controllers\SchoolAdminController;
+use App\Http\Controllers\TeacherController;
+
+// Public Routes
+Route::get('/', function () {
+    return redirect()->route('login');
+});
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Authenticated Routes
+Route::middleware(['auth'])->group(function () {
+
+    // 1. Super Admin Dashboard & Management
+    Route::middleware(['role:super_admin'])->prefix('admin')->group(function () {
+        Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])->name('admin.dashboard');
+        
+        // Schools CRUD
+        Route::get('/schools', [SuperAdminController::class, 'schools'])->name('admin.schools');
+        Route::post('/schools', [SuperAdminController::class, 'storeSchool'])->name('admin.schools.store');
+        Route::get('/schools/{school}/edit', [SuperAdminController::class, 'editSchool'])->name('admin.schools.edit');
+        Route::post('/schools/{school}', [SuperAdminController::class, 'updateSchool'])->name('admin.schools.update');
+        Route::post('/schools/{school}/delete', [SuperAdminController::class, 'deleteSchool'])->name('admin.schools.delete');
+
+        // Users CRUD
+        Route::get('/users', [SuperAdminController::class, 'users'])->name('admin.users');
+        Route::post('/users', [SuperAdminController::class, 'storeUser'])->name('admin.users.store');
+        Route::get('/users/{user}/edit', [SuperAdminController::class, 'editUser'])->name('admin.users.edit');
+        Route::post('/users/{user}', [SuperAdminController::class, 'updateUser'])->name('admin.users.update');
+        Route::post('/users/{user}/delete', [SuperAdminController::class, 'deleteUser'])->name('admin.users.delete');
+
+        // Course Assignment
+        Route::get('/courses', [SuperAdminController::class, 'courses'])->name('admin.courses');
+        Route::post('/courses/assign', [SuperAdminController::class, 'assignCourse'])->name('admin.courses.assign');
+        Route::post('/courses/unassign', [SuperAdminController::class, 'unassignCourse'])->name('admin.courses.unassign');
+
+        // Permissions Panel
+        Route::get('/permissions', [SuperAdminController::class, 'permissions'])->name('admin.permissions');
+        Route::post('/permissions/toggle', [SuperAdminController::class, 'togglePermission'])->name('admin.permissions.toggle');
+    });
+
+    // 2. Trainer Dashboard & Content Creation
+    Route::middleware(['role:trainer'])->prefix('trainer')->group(function () {
+        Route::get('/dashboard', [TrainerController::class, 'dashboard'])->name('trainer.dashboard');
+        
+        // Course Management
+        Route::post('/courses', [TrainerController::class, 'storeCourse'])->name('trainer.courses.store');
+        Route::get('/courses/{course}/edit', [TrainerController::class, 'editCourse'])->name('trainer.courses.edit');
+        Route::post('/courses/{course}', [TrainerController::class, 'updateCourse'])->name('trainer.courses.update');
+
+        // Video Uploads (Guarded by dynamic permission upload_videos)
+        Route::middleware(['permission:upload_videos'])->group(function() {
+            Route::post('/courses/{course}/videos', [TrainerController::class, 'storeVideo'])->name('trainer.videos.store');
+            Route::post('/videos/{video}/delete', [TrainerController::class, 'deleteVideo'])->name('trainer.videos.delete');
+        });
+
+        // Quiz Builder (Guarded by dynamic permission create_quizzes)
+        Route::middleware(['permission:create_quizzes'])->group(function() {
+            Route::post('/courses/{course}/quiz', [TrainerController::class, 'storeQuiz'])->name('trainer.quizzes.store');
+            Route::post('/quizzes/{quiz}/questions', [TrainerController::class, 'storeQuestion'])->name('trainer.questions.store');
+            Route::post('/questions/{question}/delete', [TrainerController::class, 'deleteQuestion'])->name('trainer.questions.delete');
+        });
+    });
+
+    // 3. School Admin Dashboard & Reports
+    Route::middleware(['role:school_admin'])->prefix('school')->group(function () {
+        Route::get('/dashboard', [SchoolAdminController::class, 'dashboard'])->name('school.dashboard');
+        
+        // View Teacher and Progress (Guarded by dynamic permission view_teachers)
+        Route::middleware(['permission:view_teachers'])->group(function() {
+            Route::get('/teachers/{teacher}', [SchoolAdminController::class, 'teacherDetails'])->name('school.teachers.show');
+        });
+    });
+
+    // 4. Teacher Dashboard & Quiz
+    Route::middleware(['role:teacher'])->prefix('teacher')->group(function () {
+        Route::get('/dashboard', [TeacherController::class, 'dashboard'])->name('teacher.dashboard');
+        
+        // Watch Course & Videos (Guarded by dynamic permission watch_videos)
+        Route::middleware(['permission:watch_videos'])->group(function() {
+            Route::get('/courses/{course}', [TeacherController::class, 'showCourse'])->name('teacher.course');
+            Route::post('/courses/{course}/videos/{video}/complete', [TeacherController::class, 'completeVideo'])->name('teacher.video.complete');
+        });
+
+        // Take Quiz (Guarded by dynamic permission take_quizzes)
+        Route::middleware(['permission:take_quizzes'])->group(function() {
+            Route::get('/courses/{course}/quiz', [TeacherController::class, 'showQuiz'])->name('teacher.quiz');
+            Route::post('/courses/{course}/quiz', [TeacherController::class, 'submitQuiz'])->name('teacher.quiz.submit');
+        });
+
+        // View Certificate (Guarded by dynamic permission view_certificates)
+        Route::middleware(['permission:view_certificates'])->group(function() {
+            Route::get('/certificates/{certificate}', [TeacherController::class, 'viewCertificate'])->name('teacher.certificate');
+        });
+    });
+
+});

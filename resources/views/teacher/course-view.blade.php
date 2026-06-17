@@ -1,0 +1,167 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="space-y-6 animate-fadeIn">
+    <!-- Header Back -->
+    <div class="flex items-center space-x-3 space-x-reverse pb-4 border-b border-slate-800">
+        <a href="{{ route('teacher.dashboard') }}" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </a>
+        <div>
+            <h2 class="text-xl font-bold text-white">{{ $course->title }}</h2>
+            <p class="text-slate-400 text-xs mt-1">المدرب: <span class="text-primary-400 font-semibold">{{ $course->trainer->name ?? 'غير محدد' }}</span></p>
+        </div>
+    </div>
+
+    <!-- Video Player & Sidebar grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Video Player and Tabs (Left/Main section) -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Video Screen -->
+            <div class="bg-slate-950 rounded-3xl overflow-hidden aspect-video border border-slate-800 shadow-2xl relative flex flex-col items-center justify-center">
+                @if($currentVideo)
+                    @php
+                        $isYoutube = str_contains($currentVideo->video_path, 'youtube.com') || str_contains($currentVideo->video_path, 'youtu.be');
+                        $embedUrl = '';
+                        if ($isYoutube) {
+                            // Extract video ID and construct embed url
+                            preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|win(?:dows)?|user/(?:[^/]+)/)?|youtu\.be/)([^"&?/ ]{11})%i', $currentVideo->video_path, $match);
+                            if (isset($match[1])) {
+                                $embedUrl = 'https://www.youtube.com/embed/' . $match[1];
+                            }
+                        }
+                    @endphp
+                    
+                    @if($isYoutube && $embedUrl)
+                        <iframe class="w-full h-full" src="{{ $embedUrl }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    @else
+                        <!-- Native video player -->
+                        <video class="w-full h-full object-cover" controls src="{{ $currentVideo->video_path }}"></video>
+                    @endif
+                @else
+                    <div class="text-center p-6 text-slate-500">
+                        <svg class="w-16 h-16 mx-auto mb-3 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <p class="text-sm font-semibold">لم يتم إضافة فيديوهات لهذه الدورة التدريبية بعد.</p>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Video Info & Course Tabs -->
+            <div class="bg-slate-800/30 border border-slate-700/40 rounded-3xl p-6 shadow-xl space-y-4">
+                <div class="border-b border-slate-750 pb-4">
+                    <h3 class="text-base font-bold text-white">
+                        @if($currentVideo)
+                            {{ $currentVideo->title }}
+                        @else
+                            تفاصيل الدورة
+                        @endif
+                    </h3>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 mb-1">وصف الدورة:</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">{{ $course->description }}</p>
+                    </div>
+                    @if($course->details)
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-400 mb-1">محتوى المنهج:</h4>
+                            <p class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">{{ $course->details }}</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar List of Videos & Exam -->
+        <div class="space-y-6">
+            
+            <!-- Progress Tracker -->
+            <div class="bg-slate-800/50 border border-slate-700/50 rounded-3xl p-6 shadow-xl space-y-5">
+                <h3 class="text-sm font-bold text-white">مستوى الإنجاز والاختبار</h3>
+                
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>نسبة مشاهدة الفيديوهات:</span>
+                        <span class="font-bold text-primary-400">{{ $progress->progress_percent }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-1.5 overflow-hidden">
+                        <div class="bg-gradient-to-l from-primary-500 to-indigo-400 h-1.5 rounded-full" style="width: {{ $progress->progress_percent }}%"></div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    @if($progress->passed)
+                        <!-- If Passed, show certificate -->
+                        <div class="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-center space-y-3">
+                            <p class="text-xs font-bold text-emerald-400">تهانينا! لقد اجتزت اختبار هذه الدورة.</p>
+                            <a href="{{ route('teacher.certificate', $course->certificates->where('user_id', auth()->id())->first()->id ?? 0) }}" target="_blank"
+                               class="w-full inline-flex items-center justify-center py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition">
+                                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                تنزيل/عرض الشهادة المعتمدة
+                            </a>
+                        </div>
+                    @else
+                        <!-- Action for quiz -->
+                        @if($progress->progress_percent == 100)
+                            <a href="{{ route('teacher.quiz', $course->id) }}"
+                               class="w-full block text-center py-3 bg-gradient-to-r from-primary-600 to-indigo-500 hover:from-primary-500 hover:to-indigo-400 text-white rounded-2xl font-bold text-xs shadow-lg shadow-primary-600/30 transition">
+                                البدء في اختبار نهاية الكورس
+                            </a>
+                        @else
+                            <button disabled
+                               class="w-full py-3 bg-slate-700 text-slate-500 rounded-2xl font-bold text-xs border border-slate-750 cursor-not-allowed">
+                                البدء في الاختبار (شاهد كافة المحاضرات أولاً)
+                            </button>
+                        @endif
+                    @endif
+                </div>
+            </div>
+
+            <!-- Videos Checklist -->
+            <div class="bg-slate-800/30 border border-slate-700/40 rounded-3xl p-6 shadow-xl space-y-4">
+                <h3 class="text-sm font-bold text-white border-b border-slate-750 pb-2">قائمة محاضرات الدورة</h3>
+                
+                <div class="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+                    @forelse($course->videos as $video)
+                        @php
+                            $isCompleted = in_array($video->id, $completedVideoIds);
+                            $isActive = $currentVideo && $currentVideo->id === $video->id;
+                        @endphp
+                        
+                        <div class="flex items-center justify-between p-3 rounded-2xl border transition duration-150 
+                            {{ $isActive ? 'bg-primary-500/10 border-primary-500/30' : 'bg-slate-900/40 border-slate-850 hover:border-slate-700' }}">
+                            
+                            <!-- Video Link -->
+                            <a href="{{ route('teacher.course', ['course' => $course->id, 'video' => $video->id]) }}" 
+                               class="flex-1 flex items-center space-x-2 space-x-reverse overflow-hidden pl-2">
+                                <span class="w-6 h-6 rounded-lg text-[10px] font-bold flex items-center justify-center shrink-0 
+                                    {{ $isActive ? 'bg-primary-500 text-white' : 'bg-slate-800 text-slate-500 border border-slate-700' }}">
+                                    {{ $video->sort_order }}
+                                </span>
+                                <span class="text-xs font-medium truncate {{ $isActive ? 'text-white font-bold' : 'text-slate-300' }}">
+                                    {{ $video->title }}
+                                </span>
+                            </a>
+
+                            <!-- Watched Checkbox Form -->
+                            <form action="{{ route('teacher.video.complete', [$course->id, $video->id]) }}" method="POST" class="shrink-0 flex items-center">
+                                @csrf
+                                <input type="hidden" name="completed" value="{{ $isCompleted ? '0' : '1' }}">
+                                <button type="submit" class="w-6 h-6 rounded-lg border flex items-center justify-center transition duration-150 focus:outline-none
+                                    {{ $isCompleted ? 'bg-emerald-600 border-emerald-500 text-white' : 'border-slate-600 hover:border-emerald-500 text-transparent hover:text-emerald-500/50' }}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                </button>
+                            </form>
+                        </div>
+                    @empty
+                        <p class="text-xs text-slate-500 text-center py-6">لا توجد محاضرات في هذه الدورة.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+@endsection
