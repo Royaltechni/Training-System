@@ -240,5 +240,18 @@ class DatabaseSeeder extends Seeder
             'options' => ['صح', 'خطأ'],
             'correct_answer' => 'صح',
         ]);
+
+        // 9. Seed Settings
+        \App\Models\Setting::set('logo_path', '/uploads/logo.png');
+        \App\Models\Setting::set('theme_colors', [
+            'primary' => '#25aae2',
+            'primary_hover' => '#1e8cb8',
+            'sidebar_bg' => '#0f172a',
+            'header_bg' => '#1e293b'
+        ]);
+        \App\Models\Setting::set('certificate_title_ar', 'شهادة إتمام برنامج تدريبي');
+        \App\Models\Setting::set('certificate_title_en', 'Certificate of Course Completion');
+        \App\Models\Setting::set('certificate_body_ar', 'تشهد إدارة منصة التدريب والتطوير المستمر بأن المعلم / المعلمة {student_name} التابع لمدرسة {school_name} قد أكمل بنجاح واجتاز كافة المتطلبات المقررة للدورة التدريبية بعنوان {course_name} بمعدل حضور دراسي بلغ {duration_hours} ساعة تدريبية معتمدة.');
+        \App\Models\Setting::set('certificate_body_en', 'This is to certify that the teacher {student_name} from {school_name} has successfully completed all academic and practical requirements for the training course titled {course_name} with a duration of {duration_hours} credit hours.');
     }
 }

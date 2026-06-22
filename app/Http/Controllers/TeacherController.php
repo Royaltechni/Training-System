@@ -93,7 +93,31 @@ class TeacherController extends Controller
             $progress->progress_percent = 100;
         }
 
+        // Automatic course completion if no quiz exists
+        $hasQuiz = $course->quiz()->exists();
+        if ($progress->progress_percent >= 100 && !$hasQuiz) {
+            $progress->passed = true;
+            
+            // Generate certificate automatically
+            Certificate::firstOrCreate([
+                'user_id' => auth()->id(),
+                'course_id' => $course->id
+            ], [
+                'issue_date' => now(),
+                'hours' => $course->duration_hours,
+                'certificate_code' => 'CERT-' . strtoupper(Str::random(10))
+            ]);
+        }
+
         $progress->save();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'progress_percent' => $progress->progress_percent,
+                'passed' => $progress->passed
+            ]);
+        }
 
         return back()->with('success', 'تم تحديث حالة مشاهدة الفيديو.');
     }

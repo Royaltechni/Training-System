@@ -1,14 +1,23 @@
+@php
+    $logoPath = \App\Models\Setting::get('logo_path', '/logo.png');
+    $themeColors = \App\Models\Setting::get('theme_colors', [
+        'primary' => '#6366f1',
+        'primary_hover' => '#4f46e5',
+        'sidebar_bg' => '#ffffff',
+        'header_bg' => '#ffffff'
+    ]);
+@endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة التدريب الاحترافية</title>
+    <title>منصة التدريب التعليمية</title>
     
-    <!-- Google Fonts: Tajawal -->
+    <!-- Google Fonts: Cairo & Amiri -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -17,21 +26,21 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Tajawal', 'sans-serif'],
+                        sans: ['Cairo', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
                     },
                     colors: {
                         primary: {
-                            50: '#f5f7ff',
-                            100: '#ebf0ff',
-                            500: '#6366f1', // Indigo
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                            900: '#1e1b4b',
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '{{ $themeColors["primary"] ?? "#25aae2" }}',
+                            600: '{{ $themeColors["primary"] ?? "#25aae2" }}',
+                            700: '{{ $themeColors["primary_hover"] ?? "#1b8fc2" }}',
+                            900: '#0f172a',
                         },
-                        dark: {
-                            800: '#1e293b', // Slate 800
-                            900: '#0f172a', // Slate 900
-                        }
+                        cgeBlue: { 50: '#f0f9ff', 500: '#25aae2', 600: '#1b8fc2', 700: '#1774a0' },
+                        cgeGreen: { 50: '#f0fdf4', 500: '#35a854', 600: '#278c43', 700: '#1f6f35' },
+                        cgeOrange: { 50: '#fffbf0', 500: '#f7931e', 600: '#db7a14', 700: '#b8610b' }
                     }
                 }
             }
@@ -39,41 +48,163 @@
     </script>
     <style>
         body {
-            font-family: 'Tajawal', sans-serif;
-            background-color: #0f172a; /* Slate 900 for dark layout */
-            color: #f8fafc;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f4f7fa 0%, #e9eff5 50%, #dfe7f0 100%); /* Sophisticated light blue-lavender gradient */
+            color: #1e293b;
         }
         /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #1e293b;
+            background: #e2e8f0;
         }
         ::-webkit-scrollbar-thumb {
-            background: #4f46e5;
+            background: {{ $themeColors["primary"] ?? "#25aae2" }};
             border-radius: 3px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #6366f1;
+            opacity: 0.9;
+        }
+
+        /* Premium Light Theme System Overrides */
+        .bg-slate-800\/50, 
+        .bg-slate-800\/30, 
+        .bg-slate-900\/40, 
+        .bg-slate-850\/80, 
+        .bg-slate-800,
+        .bg-slate-900 {
+            background-color: #ffffff !important;
+            border: 1px solid #e8edf5 !important;
+            box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.04) !important;
+            border-radius: 1.25rem !important;
+            /* Top color strip for layout distinction */
+            border-top: 4px solid {{ $themeColors["primary"] ?? "#25aae2" }} !important;
+        }
+        
+        .bg-slate-950\/50, .bg-slate-950 {
+            background-color: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+        
+        /* Borders */
+        .border-slate-700\/50, 
+        .border-slate-700\/40, 
+        .border-slate-800\/80, 
+        .border-slate-800, 
+        .border-slate-700 {
+            border-color: #e8edf5 !important;
+        }
+
+        /* Text Colors */
+        .text-white, 
+        .text-slate-100, 
+        .text-slate-200 {
+            color: #0f172a !important; /* Slate 900 */
+        }
+        .text-slate-350,
+        .text-slate-400 {
+            color: #475569 !important; /* Slate 600 */
+        }
+        .text-slate-300 {
+            color: #334155 !important; /* Slate 700 */
+        }
+        .text-slate-500 {
+            color: #64748b !important; /* Slate 500 */
+        }
+
+        /* Inputs, Textareas, Selects styling */
+        input, select, textarea {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            border: 1px solid #d1dbe8 !important;
+            border-radius: 0.75rem !important;
+            box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.02) !important;
+        }
+        input:focus, select:focus, textarea:focus {
+            background-color: #ffffff !important;
+            border-color: {{ $themeColors["primary"] ?? "#25aae2" }} !important;
+            box-shadow: 0 0 0 3px rgba(37, 170, 226, 0.15) !important;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        /* Tables override */
+        table thead tr {
+            background-color: #f8fafc !important;
+            color: #1e293b !important;
+            border-bottom: 2px solid #e2e8f0 !important;
+        }
+        table tbody tr:hover {
+            background-color: #f1f5f9/50 !important;
+        }
+        table tbody td {
+            color: #334155 !important;
+        }
+        .divide-slate-800 > * + * {
+            border-color: #e8edf5 !important;
+        }
+
+        /* White text preservation for buttons and indicators */
+        .bg-primary-600, 
+        .bg-gradient-to-r, 
+        .bg-gradient-to-tr,
+        button[type="submit"], 
+        a.bg-primary-600,
+        .bg-red-500,
+        .bg-emerald-600,
+        .bg-cgeBlue-600,
+        .bg-cgeGreen-600,
+        .bg-cgeOrange-600,
+        span.bg-primary-600,
+        .bg-primary-600 .text-white,
+        .bg-gradient-to-r .text-white,
+        .bg-gradient-to-tr .text-white,
+        .text-white.bg-primary-600 {
+            color: #ffffff !important;
+        }
+        
+        /* Preserve color badges in light mode */
+        .text-emerald-400 { color: #15803d !important; font-weight: 700; }
+        .text-amber-400 { color: #b45309 !important; font-weight: 700; }
+        .text-red-400 { color: #b91c1c !important; font-weight: 700; }
+        .text-primary-400 { color: {{ $themeColors["primary"] ?? "#25aae2" }} !important; font-weight: 700; }
+
+        .bg-indigo-500\/10 { background-color: #e0f2fe !important; color: #0369a1 !important; border: 1px solid #bae6fd; }
+        .bg-amber-500\/10 { background-color: #fef3c7 !important; color: #b45309 !important; border: 1px solid #fde68a; }
+        .bg-emerald-500\/10 { background-color: #d1fae5 !important; color: #15803d !important; border: 1px solid #a7f3d0; }
+        .bg-rose-500\/10 { background-color: #ffe4e6 !important; color: #b91c1c !important; border: 1px solid #fecdd3; }
+
+        /* Animation class */
+        .animate-fadeIn {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row">
+<body class="min-h-screen flex flex-col md:flex-row bg-[#dfe7f0]">
 
     <!-- Sidebar -->
-    <aside class="w-full md:w-64 bg-slate-800/90 border-l border-slate-700/50 backdrop-blur-md flex flex-col justify-between shrink-0">
+    <aside class="w-full md:w-64 bg-white border-l border-slate-200 shadow-lg flex flex-col justify-between shrink-0">
         <div>
             <!-- Logo & Brand -->
-            <div class="p-6 border-b border-slate-700/50 flex items-center space-x-3 space-x-reverse">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-primary-500/20">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
+            <div class="p-6 border-b border-slate-100 flex items-center space-x-3 space-x-reverse">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-600 to-cgeGreen-500 flex items-center justify-center shadow-lg shadow-primary-500/20">
+                    @if($logoPath && file_exists(public_path($logoPath)))
+                        <img src="{{ asset($logoPath) }}" alt="Logo" class="w-7 h-7 object-contain">
+                    @else
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    @endif
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-primary-300 bg-clip-text text-transparent">منصة التدريب</h1>
-                    <p class="text-xs text-slate-400">لوحة التحكم والتعلم</p>
+                    <h1 class="text-base font-extrabold tracking-tight text-slate-800">منصة التدريب</h1>
+                    <p class="text-[10px] text-slate-400 font-medium">لوحة التحكم والتعلم</p>
                 </div>
             </div>
 
@@ -82,52 +213,64 @@
                 @auth
                     <!-- Super Admin Links -->
                     @if(auth()->user()->isSuperAdmin())
-                        <div class="text-[10px] uppercase font-bold text-slate-500 px-3 mb-2 tracking-wider">مدير النظام</div>
-                        <a href="{{ route('admin.dashboard') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path></svg>
+                        <div class="text-[10px] uppercase font-bold text-slate-400 px-3 mb-2 tracking-wider">مدير النظام</div>
+                        <a href="{{ route('admin.dashboard') }}" class="flex items-center px-4 py-2.5 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">📊</span>
                             الرئيسية
                         </a>
-                        <a href="{{ route('admin.schools') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.schools*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        <a href="{{ route('admin.schools') }}" class="flex items-center px-4 py-2.5 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.schools*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">🏫</span>
                             إدارة المدارس
                         </a>
-                        <a href="{{ route('admin.users') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.users*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <a href="{{ route('admin.users') }}" class="flex items-center px-4 py-2.5 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.users*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">👥</span>
                             إدارة الحسابات
                         </a>
-                        <a href="{{ route('admin.courses') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.courses*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                        <a href="{{ route('admin.courses') }}" class="flex items-center px-4 py-2.5 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.courses*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">📚</span>
                             تخصيص الكورسات
                         </a>
-                        <a href="{{ route('admin.permissions') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.permissions*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        <a href="{{ route('admin.inquiries') }}" class="flex items-center px-4 py-2.5 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.inquiries*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">📥</span>
+                            طلبات الاشتراك
+                        </a>
+                        <a href="{{ route('admin.branding') }}" class="flex items-center px-4 py-2.5 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.branding*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">🎨</span>
+                            الهوية والمظهر
+                        </a>
+                        <a href="{{ route('admin.certificate-settings') }}" class="flex items-center px-4 py-2.5 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.certificate-settings*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">📜</span>
+                            إعدادات الشهادة
+                        </a>
+                        <a href="{{ route('admin.permissions') }}" class="flex items-center px-4 py-2.5 text-sm rounded-xl transition duration-150 {{ request()->routeIs('admin.permissions*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">🔑</span>
                             إدارة الصلاحيات
                         </a>
                     @endif
 
                     <!-- Trainer Links -->
                     @if(auth()->user()->isTrainer())
-                        <div class="text-[10px] uppercase font-bold text-slate-500 px-3 mb-2 tracking-wider">حساب المدرب</div>
-                        <a href="{{ route('trainer.dashboard') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('trainer.dashboard*') || request()->routeIs('trainer.courses*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        <div class="text-[10px] uppercase font-bold text-slate-400 px-3 mb-2 tracking-wider">حساب المدرب</div>
+                        <a href="{{ route('trainer.dashboard') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('trainer.dashboard*') || request()->routeIs('trainer.courses*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">📖</span>
                             كورساتي التدريبية
                         </a>
                     @endif
 
                     <!-- School Admin Links -->
                     @if(auth()->user()->isSchoolAdmin())
-                        <div class="text-[10px] uppercase font-bold text-slate-500 px-3 mb-2 tracking-wider">حساب المدرسة</div>
-                        <a href="{{ route('school.dashboard') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('school.dashboard*') || request()->routeIs('school.teachers*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <div class="text-[10px] uppercase font-bold text-slate-400 px-3 mb-2 tracking-wider">حساب المدرسة</div>
+                        <a href="{{ route('school.dashboard') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('school.dashboard*') || request()->routeIs('school.teachers*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">🧑‍🏫</span>
                             المعلمون والتقدم
                         </a>
                     @endif
 
                     <!-- Teacher Links -->
                     @if(auth()->user()->isTeacher())
-                        <div class="text-[10px] uppercase font-bold text-slate-500 px-3 mb-2 tracking-wider">بوابة المعلم</div>
-                        <a href="{{ route('teacher.dashboard') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('teacher.dashboard*') || request()->routeIs('teacher.course*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/30' : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                            <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        <div class="text-[10px] uppercase font-bold text-slate-400 px-3 mb-2 tracking-wider">بوابة المعلم</div>
+                        <a href="{{ route('teacher.dashboard') }}" class="flex items-center px-4 py-3 text-sm rounded-xl transition duration-150 {{ request()->routeIs('teacher.dashboard*') || request()->routeIs('teacher.course*') ? 'bg-primary-600 text-white shadow-md shadow-primary-600/20' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold' }}">
+                            <span class="ml-3 text-lg">💡</span>
                             الدورات المتاحة
                         </a>
                     @endif
@@ -137,14 +280,14 @@
 
         <!-- User profile / Logout -->
         @auth
-            <div class="p-4 border-t border-slate-700/50 bg-slate-900/40">
+            <div class="p-4 border-t border-slate-100 bg-slate-50">
                 <div class="flex items-center space-x-3 space-x-reverse mb-3">
-                    <div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center font-bold text-slate-300 border border-slate-600">
+                    <div class="w-9 h-9 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-700 border border-slate-300">
                         {{ mb_substr(auth()->user()->name, 0, 1) }}
                     </div>
                     <div class="overflow-hidden">
-                        <p class="text-xs font-semibold text-white truncate">{{ auth()->user()->name }}</p>
-                        <span class="inline-block text-[9px] px-2 py-0.5 rounded-full bg-slate-800 text-primary-400 font-bold border border-primary-500/20">
+                        <p class="text-xs font-bold text-slate-800 truncate">{{ auth()->user()->name }}</p>
+                        <span class="inline-block text-[9px] px-2 py-0.5 rounded-full bg-primary-50 text-primary-600 font-bold border border-primary-100">
                             @if(auth()->user()->isSuperAdmin()) مدير عام
                             @elseif(auth()->user()->isTrainer()) مدرب
                             @elseif(auth()->user()->isSchoolAdmin()) مدير مدرسة
@@ -156,8 +299,7 @@
                 
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="w-full flex items-center justify-center px-4 py-2.5 text-xs font-medium text-red-400 hover:text-white bg-red-500/10 hover:bg-red-500/90 rounded-xl border border-red-500/20 hover:border-transparent transition duration-150">
-                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    <button type="submit" class="w-full flex items-center justify-center px-4 py-2.5 text-xs font-bold text-red-500 hover:text-white bg-red-50 hover:bg-red-500 rounded-xl border border-red-100 hover:border-transparent transition duration-150">
                         تسجيل الخروج
                     </button>
                 </form>
@@ -168,17 +310,17 @@
     <!-- Main Content wrapper -->
     <main class="flex-1 flex flex-col min-w-0">
         <!-- Top bar -->
-        <header class="h-16 bg-slate-850/80 border-b border-slate-800/80 backdrop-blur-md flex items-center justify-between px-6 shrink-0">
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 shrink-0 shadow-sm">
             <div>
                 @auth
                     @if(auth()->user()->isTeacher() && auth()->user()->school)
                         <span class="text-xs text-slate-400 font-medium">الجهة التابع لها: </span>
-                        <span class="text-xs text-primary-400 font-semibold bg-primary-500/10 px-2.5 py-1 rounded-full border border-primary-500/10">
+                        <span class="text-xs text-primary-650 font-bold bg-primary-50 px-2.5 py-1 rounded-full border border-primary-100">
                             {{ auth()->user()->school->name }}
                         </span>
                     @elseif(auth()->user()->isSchoolAdmin() && auth()->user()->school)
                         <span class="text-xs text-slate-400 font-medium">لوحة إدارة: </span>
-                        <span class="text-xs text-primary-400 font-semibold bg-primary-500/10 px-2.5 py-1 rounded-full border border-primary-500/10">
+                        <span class="text-xs text-primary-650 font-bold bg-primary-50 px-2.5 py-1 rounded-full border border-primary-100">
                             {{ auth()->user()->school->name }}
                         </span>
                     @endif
@@ -186,7 +328,7 @@
             </div>
             
             <div class="flex items-center space-x-4 space-x-reverse">
-                <span class="text-xs text-slate-400">{{ now()->format('Y/m/d') }}</span>
+                <span class="text-xs text-slate-400 font-bold">{{ now()->format('Y/m/d') }}</span>
             </div>
         </header>
 
@@ -194,15 +336,15 @@
         <section class="flex-1 p-6 overflow-y-auto">
             <!-- Alerts / Messages -->
             @if(session('success'))
-                <div class="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center space-x-3 space-x-reverse animate-pulse">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-250 text-emerald-700 flex items-center space-x-3 space-x-reverse animate-pulse">
+                    <svg class="w-5 h-5 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span class="text-sm font-semibold">{{ session('success') }}</span>
                 </div>
             @endif
 
             @if(session('error'))
-                <div class="mb-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center space-x-3 space-x-reverse">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-250 text-rose-700 flex items-center space-x-3 space-x-reverse">
+                    <svg class="w-5 h-5 shrink-0 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span class="text-sm font-semibold">{{ session('error') }}</span>
                 </div>
             @endif

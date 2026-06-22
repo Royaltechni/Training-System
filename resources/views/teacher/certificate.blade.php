@@ -1,3 +1,34 @@
+@php
+    $bg = \App\Models\Setting::get('certificate_bg');
+    $logo = \App\Models\Setting::get('logo_path', '/logo.png');
+
+    $title_ar = \App\Models\Setting::get('certificate_title_ar', 'شهادة إتمام برنامج تدريبي');
+    $title_en = \App\Models\Setting::get('certificate_title_en', 'Certificate of Course Completion');
+
+    $default_body_ar = 'تشهد إدارة منصة التدريب والتطوير المستمر بأن المعلم / المعلمة {name} التابع لجهة {school} قد أكمل بنجاح واجتاز كافة المتطلبات الأكاديمية والعملية المقررة للدورة التدريبية بعنوان {course} بمعدل حضور دراسي بلغ {hours} ساعة تدريبية معتمدة.';
+    $default_body_en = 'This is to certify that {name} from {school} has successfully completed and passed all the academic and practical requirements of the training course titled {course} with a credit of {hours} training hours.';
+
+    $body_ar = \App\Models\Setting::get('certificate_body_ar', $default_body_ar);
+    $body_en = \App\Models\Setting::get('certificate_body_en', $default_body_en);
+
+    // Replace function
+    $replaceVars = function($text) use ($certificate) {
+        $replacements = [
+            '{name}' => $certificate->user->name,
+            '{course}' => $certificate->course->title,
+            '{school}' => $certificate->user->school->name ?? '—',
+            '{hours}' => $certificate->hours,
+            '{date}' => $certificate->issue_date,
+            '{code}' => $certificate->certificate_code,
+        ];
+        return str_replace(array_keys($replacements), array_values($replacements), $text);
+    };
+
+    $rendered_body_ar = $replaceVars($body_ar);
+    $rendered_body_en = $replaceVars($body_en);
+    $rendered_title_ar = $replaceVars($title_ar);
+    $rendered_title_en = $replaceVars($title_en);
+@endphp
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,10 +36,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>شهادة اجتياز: {{ $certificate->user->name }}</title>
     
-    <!-- Google Fonts: Tajawal & Amiri for traditional look -->
+    <!-- Google Fonts: Cairo & Amiri for traditional look -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -17,7 +48,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Tajawal', 'sans-serif'],
+                        sans: ['Cairo', 'sans-serif'],
                         serif: ['Amiri', 'serif'],
                     }
                 }
@@ -26,17 +57,14 @@
     </script>
     <style>
         body {
-            font-family: 'Tajawal', sans-serif;
-            background-color: #0b0f19;
-            color: #f8fafc;
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
         }
 
         /* Certificate design container styles */
         .certificate-container {
-            background-color: #fffdf9; /* Light cream parchment style */
-            color: #1e293b; /* Dark text */
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            background-image: radial-gradient(rgba(212, 175, 55, 0.03) 1px, transparent 0), radial-gradient(rgba(212, 175, 55, 0.03) 1px, transparent 0);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
             background-size: 8px 8px;
             background-position: 0 0, 4px 4px;
         }
@@ -69,11 +97,11 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 bg-slate-100">
 
     <!-- Print / Close Controls -->
     <div class="no-print w-full max-w-5xl flex items-center justify-between mb-6">
-        <button onclick="window.history.back()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl border border-slate-700 transition flex items-center">
+        <button onclick="window.history.back()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-150 font-bold text-xs rounded-xl border border-slate-700 transition flex items-center">
             <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
             العودة للوحة التحكم
         </button>
@@ -85,53 +113,55 @@
     </div>
 
     <!-- Certificate Frame -->
-    <div class="certificate-container w-full max-w-5xl border-[16px] border-double border-[#d4af37] rounded-3xl p-10 sm:p-16 relative overflow-hidden transition duration-300">
+    <div class="certificate-container w-full max-w-5xl rounded-3xl p-10 sm:p-16 relative overflow-hidden transition duration-300"
+         style="@if($bg) background-image: url('{{ asset($bg) }}'); background-size: cover; background-position: center; border: none; @else border-[16px] border-double border-[#d4af37]; background-color: #fffdf9; @endif">
         
-        <!-- Gold corner ornaments -->
-        <div class="absolute top-4 right-4 w-12 h-12 border-t-4 border-r-4 border-[#d4af37] rounded-tr-lg"></div>
-        <div class="absolute top-4 left-4 w-12 h-12 border-t-4 border-l-4 border-[#d4af37] rounded-tl-lg"></div>
-        <div class="absolute bottom-4 right-4 w-12 h-12 border-b-4 border-r-4 border-[#d4af37] rounded-br-lg"></div>
-        <div class="absolute bottom-4 left-4 w-12 h-12 border-b-4 border-l-4 border-[#d4af37] rounded-bl-lg"></div>
+        @if(!$bg)
+            <!-- Gold corner ornaments -->
+            <div class="absolute top-4 right-4 w-12 h-12 border-t-4 border-r-4 border-[#d4af37] rounded-tr-lg"></div>
+            <div class="absolute top-4 left-4 w-12 h-12 border-t-4 border-l-4 border-[#d4af37] rounded-tl-lg"></div>
+            <div class="absolute bottom-4 right-4 w-12 h-12 border-b-4 border-r-4 border-[#d4af37] rounded-br-lg"></div>
+            <div class="absolute bottom-4 left-4 w-12 h-12 border-b-4 border-l-4 border-[#d4af37] rounded-bl-lg"></div>
+        @endif
 
         <!-- Certificate Content -->
         <div class="flex flex-col items-center text-center space-y-8">
             
             <!-- Header Logos / Text -->
             <div class="flex flex-col items-center space-y-2">
-                <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#d4af37] to-[#f3e5ab] flex items-center justify-center shadow-lg mb-2">
-                    <svg class="w-7 h-7 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
+                <div class="w-12 h-12 rounded-full flex items-center justify-center mb-2">
+                    @if($logo && file_exists(public_path($logo)))
+                        <img src="{{ asset($logo) }}" alt="Logo" class="max-h-full max-w-full object-contain">
+                    @else
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#d4af37] to-[#f3e5ab] flex items-center justify-center shadow-lg">
+                            <svg class="w-7 h-7 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                    @endif
                 </div>
                 <h1 class="text-sm font-black tracking-widest text-[#d4af37] uppercase">منصة التدريب والتطوير التعليمي المستمر</h1>
-                <p class="text-[10px] text-slate-500 font-medium">المملكة العربية السعودية</p>
             </div>
 
             <!-- Title -->
             <div class="space-y-1">
-                <h2 class="text-3xl font-black text-slate-900 font-serif">شهادة إتمام برنامج تدريبي</h2>
-                <div class="w-40 h-1 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent mx-auto"></div>
+                <h2 class="text-3xl font-black text-slate-900 font-serif">{{ $rendered_title_ar }}</h2>
+                <h3 class="text-lg font-bold text-slate-600 font-sans tracking-tight mt-1">{{ $rendered_title_en }}</h3>
+                <div class="w-40 h-1 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent mx-auto mt-2"></div>
             </div>
 
             <!-- Body -->
             <div class="space-y-6 max-w-3xl leading-loose text-slate-700">
-                <p class="text-sm">تشهد إدارة منصة التدريب والتطوير المستمر بأن المعلم / المعلمة:</p>
+                <!-- Arabic Body -->
+                <p class="text-sm leading-relaxed font-medium">
+                    {!! nl2br(e($rendered_body_ar)) !!}
+                </p>
                 
-                <p class="text-2xl font-black text-slate-800 border-b border-dashed border-slate-300 pb-2 px-8 inline-block font-serif">
-                    {{ $certificate->user->name }}
-                </p>
+                <div class="w-20 h-px bg-slate-200 mx-auto"></div>
 
-                <p class="text-sm">التابع لجهة: <span class="font-bold text-slate-800">{{ $certificate->user->school->name ?? '—' }}</span></p>
-
-                <p class="text-sm leading-relaxed">
-                    قد أكمل بنجاح واجتاز كافة المتطلبات الأكاديمية والعملية المقررة للدورة التدريبية بعنوان:<br>
-                    <span class="text-base font-black text-slate-950 font-serif block mt-2 bg-[#d4af37]/5 px-4 py-2.5 rounded-xl border border-[#d4af37]/20 inline-block">
-                        {{ $certificate->course->title }}
-                    </span>
-                </p>
-
-                <p class="text-xs font-semibold text-slate-600 bg-slate-100/80 px-4 py-2 rounded-xl inline-block border border-slate-200">
-                    بمعدل حضور دراسي بلغ: <span class="text-primary-600 font-bold text-sm">{{ $certificate->hours }} ساعة تدريبية معتمدة</span>.
+                <!-- English Body -->
+                <p class="text-xs leading-relaxed font-sans text-slate-500" dir="ltr">
+                    {!! nl2br(e($rendered_body_en)) !!}
                 </p>
             </div>
 
@@ -150,7 +180,7 @@
                     <div class="w-20 h-20 rounded-full border-4 border-double border-[#d4af37] bg-white flex flex-col items-center justify-center shadow-lg relative transform rotate-12">
                         <span class="text-[8px] font-bold text-[#d4af37]">منصة التدريب</span>
                         <div class="w-10 h-10 border border-dashed border-[#d4af37] rounded-full flex items-center justify-center my-0.5">
-                            <span class="text-[10px] font-black text-slate-800">ختم</span>
+                            <span class="text-[10px] font-black text-slate-850">ختم</span>
                         </div>
                         <span class="text-[8px] font-bold text-[#d4af37]">مكتبة رقمية</span>
                     </div>

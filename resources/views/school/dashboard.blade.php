@@ -4,8 +4,8 @@
 <div class="space-y-8 animate-fadeIn">
     <!-- Header -->
     <div>
-        <h2 class="text-2xl font-black text-white">لوحة تحكم مدير المدرسة</h2>
-        <p class="text-slate-400 text-sm mt-1">مدرستك: <span class="text-primary-400 font-semibold">{{ $school->name }}</span></p>
+        <h2 class="text-2xl font-black text-white">{{ __('لوحة تحكم مدير المدرسة') }}</h2>
+        <p class="text-slate-400 text-sm mt-1">{{ __('مدرستك:') }} <span class="text-primary-400 font-semibold">{{ $school->name }}</span></p>
     </div>
 
     <!-- Stats Grid -->
@@ -16,8 +16,8 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
             </div>
             <div>
-                <span class="block text-slate-400 text-xs font-semibold">عدد المعلمين المشتركين</span>
-                <span class="text-2xl font-black text-white leading-none mt-1 inline-block">{{ $teachersCount }} معلم</span>
+                <span class="block text-slate-400 text-xs font-semibold">{{ __('عدد المعلمين المشتركين') }}</span>
+                <span class="text-2xl font-black text-white leading-none mt-1 inline-block">{{ $teachersCount }} {{ __('معلم') }}</span>
             </div>
         </div>
 
@@ -27,25 +27,69 @@
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             </div>
             <div>
-                <span class="block text-slate-400 text-xs font-semibold">إجمالي الشهادات الصادرة</span>
-                <span class="text-2xl font-black text-white leading-none mt-1 inline-block">{{ $certificatesCount }} شهادة</span>
+                <span class="block text-slate-400 text-xs font-semibold">{{ __('إجمالي الشهادات الصادرة') }}</span>
+                <span class="text-2xl font-black text-white leading-none mt-1 inline-block">{{ $certificatesCount }} {{ __('شهادة') }}</span>
             </div>
         </div>
     </div>
 
     <!-- Teachers Progress List -->
     <div class="bg-slate-800/30 border border-slate-700/40 rounded-3xl p-6 shadow-xl">
-        <h3 class="text-base font-bold text-white mb-4">تتبع المعلمين ومستويات إنجاز الكورسات</h3>
+        <h3 class="text-base font-bold text-white mb-4">{{ __('تتبع المعلمين ومستويات إنجاز الكورسات') }}</h3>
         
+        <!-- Search & Page Size Form -->
+        <form method="GET" action="{{ route('school.dashboard') }}" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+            @foreach(request()->except(['search', 'per_page', 'page']) as $key => $value)
+                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+            @endforeach
+            
+            <div class="flex items-center gap-2">
+                <label class="text-xs text-slate-400">{{ __('عرض') }}</label>
+                <select name="per_page" onchange="this.form.submit()" class="bg-slate-950/50 border border-slate-800 rounded-xl text-xs text-white px-2.5 py-1 focus:outline-none">
+                    <option value="10" {{ request('per_page') == 10 ? 'selected' : '' }}>10</option>
+                    <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25</option>
+                    <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
+                    <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
+                </select>
+                <label class="text-xs text-slate-400">{{ __('مدخلات') }}</label>
+            </div>
+            
+            <div class="relative w-full sm:w-64">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('بحث في الجدول...') }}" 
+                    class="w-full bg-slate-950/50 border border-slate-800 focus:border-primary-500 rounded-xl text-xs text-white px-3 py-2 focus:outline-none">
+                @if(request('search'))
+                    <a href="{{ route('school.dashboard') }}" class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs text-slate-500 hover:text-white">✕</a>
+                @endif
+            </div>
+        </form>
+
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-right text-slate-300">
                 <thead class="text-xs text-slate-400 border-b border-slate-700/50 bg-slate-800/40">
                     <tr>
-                        <th class="px-4 py-3">اسم المعلم</th>
-                        <th class="px-4 py-3">البريد الإلكتروني</th>
-                        <th class="px-4 py-3">الدورات التدريبية الملتحق بها ومستوى التقدم</th>
-                        <th class="px-4 py-3 text-center">الشهادات المستحقة</th>
-                        <th class="px-4 py-3 text-center">التفاصيل</th>
+                        <th class="px-4 py-3">
+                            <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'name', 'sort_order' => request('sort_by') === 'name' && request('sort_order') === 'asc' ? 'desc' : 'asc']) }}" class="inline-flex items-center gap-1">
+                                {{ __('اسم المعلم') }}
+                                @if(request('sort_by') === 'name')
+                                    {{ request('sort_order') === 'asc' ? '▲' : '▼' }}
+                                @else
+                                    <span class="text-slate-600">⇅</span>
+                                    @endif
+                            </a>
+                        </th>
+                        <th class="px-4 py-3">
+                            <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'email', 'sort_order' => request('sort_by') === 'email' && request('sort_order') === 'asc' ? 'desc' : 'asc']) }}" class="inline-flex items-center gap-1">
+                                {{ __('البريد الإلكتروني') }}
+                                @if(request('sort_by') === 'email')
+                                    {{ request('sort_order') === 'asc' ? '▲' : '▼' }}
+                                @else
+                                    <span class="text-slate-600">⇅</span>
+                                    @endif
+                            </a>
+                        </th>
+                        <th class="px-4 py-3">{{ __('الدورات التدريبية الملتحق بها ومستوى التقدم') }}</th>
+                        <th class="px-4 py-3 text-center">{{ __('الشهادات المستحقة') }}</th>
+                        <th class="px-4 py-3 text-center">{{ __('التفاصيل') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-850">
@@ -67,7 +111,7 @@
                                             </div>
                                         </div>
                                     @empty
-                                        <span class="text-xs text-slate-500">لم يسجل في أي دورة بعد.</span>
+                                        <span class="text-xs text-slate-500">{{ __('لم يسجل في أي دورة بعد.') }}</span>
                                     @endforelse
                                 </div>
                             </td>
@@ -78,7 +122,7 @@
                                             <a href="{{ route('teacher.certificate', $cert->id) }}" target="_blank"
                                                class="inline-flex items-center text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-600 hover:text-white px-2.5 py-1 rounded-full font-bold transition">
                                                 <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                                {{ $cert->course->title }} ({{ $cert->hours }} س)
+                                                {{ $cert->course->title }} ({{ $cert->hours }} {{ __('س') }})
                                             </a>
                                         @else
                                             <span class="text-[10px] bg-slate-800 text-slate-500 border border-slate-700 px-2.5 py-1 rounded-full font-bold">
@@ -86,23 +130,28 @@
                                             </span>
                                         @endif
                                     @empty
-                                        <span class="text-xs text-slate-500">لا توجد شهادات صادرة بعد.</span>
+                                        <span class="text-xs text-slate-500">{{ __('لا توجد شهادات صادرة بعد.') }}</span>
                                     @endforelse
                                 </div>
                             </td>
                             <td class="px-4 py-4 text-center">
                                 <a href="{{ route('school.teachers.show', $teacher->id) }}" class="inline-flex items-center text-xs text-primary-400 hover:text-white bg-primary-500/10 hover:bg-primary-600 px-3 py-1.5 rounded-xl border border-primary-500/10 hover:border-transparent transition">
-                                    استعراض
+                                    {{ __('استعراض') }}
                                 </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">لا يوجد معلمون مسجلون في المدرسة حالياً.</td>
+                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">{{ __('لا توجد نتائج مطابقة') }}</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <!-- Pagination Links -->
+        <div class="mt-4">
+            {{ $teachers->links() }}
         </div>
     </div>
 </div>

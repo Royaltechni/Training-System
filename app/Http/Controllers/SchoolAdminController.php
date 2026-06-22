@@ -18,17 +18,37 @@ class SchoolAdminController extends Controller
 
         $school = School::with('allowedCourses')->find($schoolId);
         
-        // Fetch all teachers in this school
-        $teachers = User::where('school_id', $schoolId)
-            ->where('role', 'teacher')
-            ->with(['progress.course', 'certificates'])
-            ->get();
+        $search = request('search');
+        $sortBy = request('sort_by', 'id');
+        $sortOrder = request('sort_order', 'desc');
+        $perPage = request('per_page', 10);
 
-        // Calculate some stats
-        $teachersCount = $teachers->count();
-        $certificatesCount = $teachers->sum(function($teacher) {
-            return $teacher->certificates->count();
-        });
+        $allowedSorts = ['id', 'name', 'email'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'id';
+        }
+        if (!in_array($sortOrder, ['asc', 'desc'])) {
+            $sortOrder = 'desc';
+        }
+
+        $query = User::where('school_id', $schoolId)
+            ->where('role', 'teacher')
+            ->with(['progress.course', 'certificates']);
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $query->orderBy($sortBy, $sortOrder);
+        $teachers = $query->paginate($perPage)->withQueryString();
+
+        $teachersCount = User::where('school_id', $schoolId)->where('role', 'teacher')->count();
+        $certificatesCount = \App\Models\Certificate::whereHas('user', function($q) use ($schoolId) {
+            $q->where('school_id', $schoolId)->where('role', 'teacher');
+        })->count();
 
         return view('school.dashboard', compact('school', 'teachers', 'teachersCount', 'certificatesCount'));
     }

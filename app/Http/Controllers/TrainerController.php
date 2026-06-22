@@ -151,13 +151,18 @@ class TrainerController extends Controller
             abort(403);
         }
 
-        $request->validate([
+        $rules = [
             'question_text' => 'required|string',
             'type' => 'required|in:multiple_choice,true_false',
-            'options' => 'nullable|required_if:type,multiple_choice|array|min:2',
-            'options.*' => 'required|string',
             'correct_answer' => 'required|string',
-        ]);
+        ];
+
+        if ($request->type === 'multiple_choice') {
+            $rules['options'] = 'required|array|min:2';
+            $rules['options.*'] = 'required|string';
+        }
+
+        $request->validate($rules);
 
         $options = null;
         if ($request->type === 'multiple_choice') {

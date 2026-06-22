@@ -329,6 +329,10 @@
             opt1.required = false;
             opt2.required = false;
             opt3.required = false;
+            opt0.disabled = true;
+            opt1.disabled = true;
+            opt2.disabled = true;
+            opt3.disabled = true;
         } else {
             tfContainer.classList.add('hidden');
             mcContainer.classList.remove('hidden');
@@ -336,6 +340,10 @@
             opt1.required = true;
             opt2.required = true;
             opt3.required = true;
+            opt0.disabled = false;
+            opt1.disabled = false;
+            opt2.disabled = false;
+            opt3.disabled = false;
         }
     }
 

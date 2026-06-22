@@ -6,15 +6,31 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\SchoolAdminController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\InquiryController;
 
 // Public Routes
 Route::get('/', function () {
-    return redirect()->route('login');
-});
+    try {
+        $courses = \App\Models\Course::with('trainer')->take(6)->get();
+    } catch (\Exception $e) {
+        $courses = collect();
+    }
+    return view('landing', compact('courses'));
+})->name('landing');
+
+Route::get('/lang/{locale}', function ($locale) {
+    if (in_array($locale, ['ar', 'en'])) {
+        session(['locale' => $locale]);
+    }
+    return back();
+})->name('lang.switch');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Public Course inquiry submissions
+Route::post('/course-inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
 
 // Authenticated Routes
 Route::middleware(['auth'])->group(function () {
@@ -45,6 +61,19 @@ Route::middleware(['auth'])->group(function () {
         // Permissions Panel
         Route::get('/permissions', [SuperAdminController::class, 'permissions'])->name('admin.permissions');
         Route::post('/permissions/toggle', [SuperAdminController::class, 'togglePermission'])->name('admin.permissions.toggle');
+
+        // Branding Settings
+        Route::get('/branding', [SuperAdminController::class, 'brandingSettings'])->name('admin.branding');
+        Route::post('/branding', [SuperAdminController::class, 'storeBrandingSettings'])->name('admin.branding.store');
+
+        // Certificate Settings
+        Route::get('/certificate-settings', [SuperAdminController::class, 'certificateSettings'])->name('admin.certificate-settings');
+        Route::post('/certificate-settings', [SuperAdminController::class, 'storeCertificateSettings'])->name('admin.certificate-settings.store');
+
+        // Course Inquiries
+        Route::get('/inquiries', [SuperAdminController::class, 'inquiries'])->name('admin.inquiries');
+        Route::post('/inquiries/{inquiry}/toggle-status', [SuperAdminController::class, 'toggleInquiryStatus'])->name('admin.inquiries.toggle-status');
+        Route::post('/inquiries/{inquiry}/delete', [SuperAdminController::class, 'deleteInquiry'])->name('admin.inquiries.delete');
     });
 
     // 2. Trainer Dashboard & Content Creation

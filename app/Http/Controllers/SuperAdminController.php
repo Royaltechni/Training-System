@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\School;
 use App\Models\Course;
 use App\Models\Permission;
+use App\Models\CourseInquiry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -34,9 +35,38 @@ class SuperAdminController extends Controller
     // Schools Management
     public function schools()
     {
-        $schools = School::withCount(['users' => function($q) {
+        $search = request('search');
+        $sortBy = request('sort_by', 'id');
+        $sortOrder = request('sort_order', 'desc');
+        $perPage = request('per_page', 10);
+
+        $allowedSorts = ['id', 'name', 'email', 'users_count'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'id';
+        }
+        if (!in_array($sortOrder, ['asc', 'desc'])) {
+            $sortOrder = 'desc';
+        }
+
+        $query = School::withCount(['users' => function($q) {
             $q->where('role', 'teacher');
-        }])->get();
+        }]);
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($sortBy === 'users_count') {
+            $query->orderBy('users_count', $sortOrder);
+        } else {
+            $query->orderBy($sortBy, $sortOrder);
+        }
+
+        $schools = $query->paginate($perPage)->withQueryString();
+
         return view('admin.schools', compact('schools'));
     }
 
@@ -78,7 +108,32 @@ class SuperAdminController extends Controller
     // Users Management
     public function users()
     {
-        $users = User::with('school')->get();
+        $search = request('search');
+        $sortBy = request('sort_by', 'id');
+        $sortOrder = request('sort_order', 'desc');
+        $perPage = request('per_page', 10);
+
+        $allowedSorts = ['id', 'name', 'email', 'role'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'id';
+        }
+        if (!in_array($sortOrder, ['asc', 'desc'])) {
+            $sortOrder = 'desc';
+        }
+
+        $query = User::with('school');
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('role', 'like', "%{$search}%");
+            });
+        }
+
+        $query->orderBy($sortBy, $sortOrder);
+        $users = $query->paginate($perPage)->withQueryString();
+
         $schools = School::all();
         return view('admin.users', compact('users', 'schools'));
     }
@@ -149,7 +204,31 @@ class SuperAdminController extends Controller
     // Courses Assignment & Visibility
     public function courses()
     {
-        $courses = Course::with('trainer', 'schools')->get();
+        $search = request('search');
+        $sortBy = request('sort_by', 'id');
+        $sortOrder = request('sort_order', 'desc');
+        $perPage = request('per_page', 10);
+
+        $allowedSorts = ['id', 'title', 'duration_hours'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'id';
+        }
+        if (!in_array($sortOrder, ['asc', 'desc'])) {
+            $sortOrder = 'desc';
+        }
+
+        $query = Course::with('trainer', 'schools');
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $query->orderBy($sortBy, $sortOrder);
+        $courses = $query->paginate($perPage)->withQueryString();
+
         $schools = School::all();
         return view('admin.courses', compact('courses', 'schools'));
     }
@@ -198,5 +277,144 @@ class SuperAdminController extends Controller
         $perm->save();
 
         return back()->with('success', 'تم تعديل الصلاحية بنجاح.');
+    }
+
+    public function brandingSettings()
+    {
+        $logo = \App\Models\Setting::get('logo_path', '/uploads/logo.png');
+        $colors = \App\Models\Setting::get('theme_colors');
+        return view('admin.branding', compact('logo', 'colors'));
+    }
+
+    public function storeBrandingSettings(Request $request)
+    {
+        $request->validate([
+            'logo' => 'nullable|image|max:5000',
+            'theme_option' => 'required|in:1,2,3'
+        ]);
+
+        if ($request->hasFile('logo')) {
+            $file = $request->file('logo');
+            $file->move(public_path('uploads'), 'logo.png');
+            \App\Models\Setting::set('logo_path', '/uploads/logo.png');
+        }
+
+        // Palette presets
+        $palettes = [
+            '1' => [
+                'primary' => '#25aae2',
+                'primary_hover' => '#1e8cb8',
+                'sidebar_bg' => '#0f172a',
+                'header_bg' => '#1e293b'
+            ],
+            '2' => [
+                'primary' => '#35a854',
+                'primary_hover' => '#2b8a43',
+                'sidebar_bg' => '#142b1a',
+                'header_bg' => '#1c3d25'
+            ],
+            '3' => [
+                'primary' => '#f7931e',
+                'primary_hover' => '#db8216',
+                'sidebar_bg' => '#1e1e24',
+                'header_bg' => '#2d2d34'
+            ]
+        ];
+
+        \App\Models\Setting::set('theme_colors', $palettes[$request->theme_option]);
+
+        return back()->with('success', 'تم حفظ إعدادات المظهر بنجاح.');
+    }
+
+    public function certificateSettings()
+    {
+        $bg = \App\Models\Setting::get('certificate_bg');
+        $title_ar = \App\Models\Setting::get('certificate_title_ar', 'شهادة إتمام برنامج تدريبي');
+        $title_en = \App\Models\Setting::get('certificate_title_en', 'Certificate of Course Completion');
+        $body_ar = \App\Models\Setting::get('certificate_body_ar');
+        $body_en = \App\Models\Setting::get('certificate_body_en');
+        
+        return view('admin.certificate-settings', compact('bg', 'title_ar', 'title_en', 'body_ar', 'body_en'));
+    }
+
+    public function storeCertificateSettings(Request $request)
+    {
+        $request->validate([
+            'certificate_bg' => 'nullable|image|max:10000',
+            'title_ar' => 'required|string',
+            'title_en' => 'required|string',
+            'body_ar' => 'required|string',
+            'body_en' => 'required|string',
+        ]);
+
+        if ($request->hasFile('certificate_bg')) {
+            $file = $request->file('certificate_bg');
+            $file->move(public_path('uploads'), 'certificate_bg.png');
+            \App\Models\Setting::set('certificate_bg', '/uploads/certificate_bg.png');
+        }
+
+        \App\Models\Setting::set('certificate_title_ar', $request->title_ar);
+        \App\Models\Setting::set('certificate_title_en', $request->title_en);
+        \App\Models\Setting::set('certificate_body_ar', $request->body_ar);
+        \App\Models\Setting::set('certificate_body_en', $request->body_en);
+
+        return back()->with('success', 'تم حفظ إعدادات الشهادة بنجاح.');
+    }
+
+    // Inquiries Management
+    public function inquiries(Request $request)
+    {
+        $search = $request->input('search');
+        $status = $request->input('status');
+        $sortBy = $request->input('sort_by', 'id');
+        $sortOrder = $request->input('sort_order', 'desc');
+        $perPage = $request->input('per_page', 10);
+
+        $allowedSorts = ['id', 'name', 'email', 'phone', 'course_title', 'status', 'created_at'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'id';
+        }
+        if (!in_array($sortOrder, ['asc', 'desc'])) {
+            $sortOrder = 'desc';
+        }
+
+        $query = CourseInquiry::query();
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('course_title', 'like', "%{$search}%")
+                  ->orWhere('school_name', 'like', "%{$search}%");
+            });
+        }
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $inquiries = $query->orderBy($sortBy, $sortOrder)
+                           ->paginate($perPage)
+                           ->withQueryString();
+
+        $newCount = CourseInquiry::where('status', 'جديد')->count();
+        $contactedCount = CourseInquiry::where('status', 'تم التواصل')->count();
+
+        return view('admin.inquiries', compact('inquiries', 'newCount', 'contactedCount'));
+    }
+
+    public function toggleInquiryStatus(CourseInquiry $inquiry)
+    {
+        $inquiry->status = ($inquiry->status === 'جديد') ? 'تم التواصل' : 'جديد';
+        $inquiry->save();
+
+        return back()->with('success', 'تم تحديث حالة الطلب بنجاح.');
+    }
+
+    public function deleteInquiry(CourseInquiry $inquiry)
+    {
+        $inquiry->delete();
+        return back()->with('success', 'تم حذف طلب الاشتراك بنجاح.');
     }
 }
