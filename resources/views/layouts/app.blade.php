@@ -1,8 +1,8 @@
 @php
     $logoPath = \App\Models\Setting::get('logo_path', '/logo.png');
     $themeColors = \App\Models\Setting::get('theme_colors', [
-        'primary' => '#6366f1',
-        'primary_hover' => '#4f46e5',
+        'primary' => '#5B4CF0',
+        'primary_hover' => '#493adb',
         'sidebar_bg' => '#ffffff',
         'header_bg' => '#ffffff'
     ]);
@@ -12,7 +12,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة التدريب التعليمية</title>
+    <title>مجموعة نمو مبدع للتدريب والاستشارات - منصة التدريب</title>
     
     <!-- Google Fonts: Cairo & Amiri -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,16 +31,16 @@
                     },
                     colors: {
                         primary: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '{{ $themeColors["primary"] ?? "#25aae2" }}',
-                            600: '{{ $themeColors["primary"] ?? "#25aae2" }}',
-                            700: '{{ $themeColors["primary_hover"] ?? "#1b8fc2" }}',
-                            900: '#0f172a',
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '{{ $themeColors["primary"] ?? "#5B4CF0" }}',
+                            600: '{{ $themeColors["primary"] ?? "#5B4CF0" }}',
+                            700: '{{ $themeColors["primary_hover"] ?? "#493adb" }}',
+                            900: '#1e1b4b',
                         },
-                        cgeBlue: { 50: '#f0f9ff', 500: '#25aae2', 600: '#1b8fc2', 700: '#1774a0' },
-                        cgeGreen: { 50: '#f0fdf4', 500: '#35a854', 600: '#278c43', 700: '#1f6f35' },
-                        cgeOrange: { 50: '#fffbf0', 500: '#f7931e', 600: '#db7a14', 700: '#b8610b' }
+                        secondary: '#7C6CFF',
+                        accent: '#A78BFA',
+                        success: '#10B981',
                     }
                 }
             }
@@ -150,7 +150,6 @@
         .bg-primary-600, 
         .bg-gradient-to-r, 
         .bg-gradient-to-tr,
-        button[type="submit"], 
         a.bg-primary-600,
         .bg-red-500,
         .bg-emerald-600,
@@ -193,7 +192,7 @@
         <div>
             <!-- Logo & Brand -->
             <div class="p-6 border-b border-slate-100 flex items-center space-x-3 space-x-reverse">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-600 to-cgeGreen-500 flex items-center justify-center shadow-lg shadow-primary-500/20">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-primary-500/20 shrink-0">
                     @if($logoPath && file_exists(public_path($logoPath)))
                         <img src="{{ asset($logoPath) }}" alt="Logo" class="w-7 h-7 object-contain">
                     @else
@@ -202,9 +201,9 @@
                         </svg>
                     @endif
                 </div>
-                <div>
-                    <h1 class="text-base font-extrabold tracking-tight text-slate-800">منصة التدريب</h1>
-                    <p class="text-[10px] text-slate-400 font-medium">لوحة التحكم والتعلم</p>
+                <div class="overflow-hidden">
+                    <h1 class="text-sm font-black tracking-tight text-slate-800 truncate" title="مجموعة نمو مبدع">نمو مبدع</h1>
+                    <p class="text-[9px] text-slate-400 font-medium truncate">للتدريب والاستشارات</p>
                 </div>
             </div>
 
@@ -278,33 +277,10 @@
             </nav>
         </div>
 
-        <!-- User profile / Logout -->
-        @auth
-            <div class="p-4 border-t border-slate-100 bg-slate-50">
-                <div class="flex items-center space-x-3 space-x-reverse mb-3">
-                    <div class="w-9 h-9 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-700 border border-slate-300">
-                        {{ mb_substr(auth()->user()->name, 0, 1) }}
-                    </div>
-                    <div class="overflow-hidden">
-                        <p class="text-xs font-bold text-slate-800 truncate">{{ auth()->user()->name }}</p>
-                        <span class="inline-block text-[9px] px-2 py-0.5 rounded-full bg-primary-50 text-primary-600 font-bold border border-primary-100">
-                            @if(auth()->user()->isSuperAdmin()) مدير عام
-                            @elseif(auth()->user()->isTrainer()) مدرب
-                            @elseif(auth()->user()->isSchoolAdmin()) مدير مدرسة
-                            @elseif(auth()->user()->isTeacher()) معلم
-                            @endif
-                        </span>
-                    </div>
-                </div>
-                
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="w-full flex items-center justify-center px-4 py-2.5 text-xs font-bold text-red-500 hover:text-white bg-red-50 hover:bg-red-500 rounded-xl border border-red-100 hover:border-transparent transition duration-150">
-                        تسجيل الخروج
-                    </button>
-                </form>
-            </div>
-        @endauth
+        <!-- Sidebar Footer spacer -->
+        <div class="p-4 border-t border-slate-100 text-center text-[9px] text-slate-400">
+            &copy; 2026 مجموعة نمو مبدع
+        </div>
     </aside>
 
     <!-- Main Content wrapper -->
@@ -329,6 +305,46 @@
             
             <div class="flex items-center space-x-4 space-x-reverse">
                 <span class="text-xs text-slate-400 font-bold">{{ now()->format('Y/m/d') }}</span>
+                
+                @auth
+                    <!-- Profile & Logout Dropdown -->
+                    <div class="relative" id="profile-dropdown-container">
+                        <button onclick="toggleProfileDropdown()" class="flex items-center space-x-2 space-x-reverse focus:outline-none bg-slate-50 hover:bg-slate-100 p-1.5 pr-3 rounded-full border border-slate-200 transition duration-150">
+                            <span class="text-xs font-semibold text-slate-700 max-w-[120px] truncate">{{ auth()->user()->name }}</span>
+                            <div class="w-8 h-8 rounded-full bg-primary-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                                {{ mb_substr(auth()->user()->name, 0, 1) }}
+                            </div>
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div id="profile-dropdown-menu" class="hidden absolute left-0 mt-2 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 animate-fadeIn py-2" style="transform-origin: top left;">
+                            <div class="px-4 py-2 border-b border-slate-100">
+                                <p class="text-xs font-bold text-slate-800 truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-[10px] text-slate-400 truncate mt-0.5">
+                                    @if(auth()->user()->isSuperAdmin()) مدير عام
+                                    @elseif(auth()->user()->isTrainer()) مدرب
+                                    @elseif(auth()->user()->isSchoolAdmin()) مدير مدرسة
+                                    @elseif(auth()->user()->isTeacher()) معلم
+                                    @endif
+                                </p>
+                            </div>
+                            <a href="#" onclick="alert('الملف الشخصي متوفر قريباً')" class="flex items-center px-4 py-2 text-xs text-slate-650 hover:bg-slate-50 hover:text-slate-800 font-semibold transition">
+                                <span class="ml-2">👤</span> الملف الشخصي
+                            </a>
+                            <a href="#" onclick="alert('الإعدادات متوفرة قريباً')" class="flex items-center px-4 py-2 text-xs text-slate-650 hover:bg-slate-50 hover:text-slate-800 font-semibold transition">
+                                <span class="ml-2">⚙️</span> الإعدادات
+                            </a>
+                            <hr class="border-slate-100 my-1">
+                            <form action="{{ route('logout') }}" method="POST" class="w-full">
+                                @csrf
+                                <button type="submit" class="w-full flex items-center px-4 py-2 text-xs text-red-500 hover:bg-red-50 font-bold transition" style="color: #ef4444 !important;">
+                                    <span class="ml-2">🚪</span> تسجيل الخروج
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endauth
             </div>
         </header>
 
@@ -353,5 +369,22 @@
         </section>
     </main>
 
+    <script>
+        function toggleProfileDropdown() {
+            const menu = document.getElementById('profile-dropdown-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+            }
+        }
+        
+        // Close dropdown when clicking outside
+        window.addEventListener('click', function(e) {
+            const container = document.getElementById('profile-dropdown-container');
+            const menu = document.getElementById('profile-dropdown-menu');
+            if (container && !container.contains(e.target) && menu) {
+                menu.classList.add('hidden');
+            }
+        });
+    </script>
 </body>
 </html>

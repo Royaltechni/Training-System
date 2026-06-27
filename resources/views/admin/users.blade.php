@@ -57,13 +57,13 @@
                                     @endif
                                 </a>
                             </th>
-                            <th class="px-4 py-3">
+                            <th class="px-4 py-3 whitespace-nowrap min-w-[130px]">
                                 <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'role', 'sort_order' => request('sort_by') === 'role' && request('sort_order') === 'asc' ? 'desc' : 'asc']) }}" class="inline-flex items-center gap-1">
                                     {{ __('الدور') }}
                                     @if(request('sort_by') === 'role')
                                         {{ request('sort_order') === 'asc' ? '▲' : '▼' }}
                                     @else
-                                        <span class="text-slate-600">⇅</span>
+                                        <span class="text-slate-650">⇅</span>
                                     @endif
                                 </a>
                             </th>
@@ -71,17 +71,17 @@
                             <th class="px-4 py-3 text-center">{{ __('الإجراءات') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-850">
+                    <tbody class="divide-y divide-slate-100 bg-white">
                         @forelse($users as $user)
-                            <tr class="hover:bg-slate-800/20 transition">
-                                <td class="px-4 py-4 font-semibold text-white">{{ $user->name }}</td>
-                                <td class="px-4 py-4 font-mono text-xs text-slate-400">{{ $user->email }}</td>
-                                <td class="px-4 py-4">
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="px-4 py-4 font-semibold text-slate-800">{{ $user->name }}</td>
+                                <td class="px-4 py-4 font-mono text-xs text-slate-500">{{ $user->email }}</td>
+                                <td class="px-4 py-4 whitespace-nowrap">
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold 
-                                        {{ $user->role === 'super_admin' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/10' : 
-                                           ($user->role === 'trainer' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/10' : 
-                                           ($user->role === 'school_admin' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/10' : 
-                                            'bg-emerald-500/10 text-emerald-400 border border-emerald-500/10')) }}">
+                                        {{ $user->role === 'super_admin' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 
+                                           ($user->role === 'trainer' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 
+                                           ($user->role === 'school_admin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 
+                                            'bg-emerald-50 text-emerald-700 border border-emerald-200')) }}">
                                         @if($user->role === 'super_admin') Super Admin
                                         @elseif($user->role === 'trainer') Trainer
                                         @elseif($user->role === 'school_admin') {{ __('مدير مدرسة') }}
@@ -89,20 +89,20 @@
                                         @endif
                                     </span>
                                 </td>
-                                <td class="px-4 py-4 text-xs text-slate-400">
+                                <td class="px-4 py-4 text-xs text-slate-500">
                                     {{ $user->school->name ?? '—' }}
                                 </td>
                                 <td class="px-4 py-4 text-center">
                                     <div class="flex items-center justify-center space-x-2 space-x-reverse">
                                         <!-- Edit -->
-                                        <a href="{{ route('admin.users.edit', $user->id) }}" class="p-2 bg-blue-500/10 hover:bg-blue-500/90 text-blue-400 hover:text-white rounded-xl border border-blue-500/10 transition">
+                                        <a href="{{ route('admin.users.edit', $user->id) }}" class="p-2 bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white rounded-xl border border-blue-100 hover:border-transparent transition duration-150 shadow-sm" title="تعديل">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                         </a>
                                         <!-- Delete -->
                                         @if($user->id !== auth()->id())
                                             <form action="{{ route('admin.users.delete', $user->id) }}" method="POST" onsubmit="return confirm('{{ __('هل أنت متأكد من حذف هذا الحساب؟') }}')">
                                                 @csrf
-                                                <button type="submit" class="p-2 bg-rose-500/10 hover:bg-rose-500/90 text-rose-400 hover:text-white rounded-xl border border-rose-500/10 transition">
+                                                <button type="submit" class="p-2 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-xl border border-rose-100 hover:border-transparent transition duration-150 shadow-sm" title="حذف">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                                 </button>
                                             </form>

@@ -244,10 +244,10 @@ class DatabaseSeeder extends Seeder
         // 9. Seed Settings
         \App\Models\Setting::set('logo_path', '/uploads/logo.png');
         \App\Models\Setting::set('theme_colors', [
-            'primary' => '#25aae2',
-            'primary_hover' => '#1e8cb8',
-            'sidebar_bg' => '#0f172a',
-            'header_bg' => '#1e293b'
+            'primary' => '#5B4CF0',
+            'primary_hover' => '#493adb',
+            'sidebar_bg' => '#ffffff',
+            'header_bg' => '#ffffff'
         ]);
         \App\Models\Setting::set('certificate_title_ar', 'شهادة إتمام برنامج تدريبي');
         \App\Models\Setting::set('certificate_title_en', 'Certificate of Course Completion');

@@ -104,9 +104,17 @@
                         <code class="bg-slate-200 text-slate-800 px-1.5 py-0.5 rounded font-mono font-bold">{date}</code>
                         <span class="text-slate-500">تاريخ إتمام الدورة</span>
                     </div>
-                    <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center justify-between text-xs border-b border-slate-200/60 pb-1.5">
                         <code class="bg-slate-200 text-slate-800 px-1.5 py-0.5 rounded font-mono font-bold">{code}</code>
                         <span class="text-slate-500">كود التحقق الفريد للشهادة</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs border-b border-slate-200/60 pb-1.5">
+                        <code class="bg-slate-200 text-slate-800 px-1.5 py-0.5 rounded font-mono font-bold">{trainer}</code>
+                        <span class="text-slate-500">اسم المدرب المعتمد</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <code class="bg-slate-200 text-slate-800 px-1.5 py-0.5 rounded font-mono font-bold">{score}</code>
+                        <span class="text-slate-500">الدرجة النهائية للمدرس (%)</span>
                     </div>
                 </div>
             </div>

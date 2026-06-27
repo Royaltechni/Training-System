@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ app()->getLocale() === 'ar' ? 'مجموعة CGE للنمو التعليمي | منصة التدريب' : 'CGE Group | Training Platform' }}</title>
+    <title>{{ app()->getLocale() === 'ar' ? 'مجموعة نمو مبدع للتدريب والاستشارات | منصة التدريب' : 'Nomo Mobdea Training & Consulting Group | Training Platform' }}</title>
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,22 +21,22 @@
                     },
                     colors: {
                         cgeBlue: {
-                            50: '#f0f9ff',
-                            500: '#25aae2',
-                            600: '#1b8fc2',
-                            700: '#1774a0',
+                            50: '#f5f3ff',
+                            500: '#5B4CF0',
+                            600: '#493adb',
+                            700: '#3b2eb5',
                         },
                         cgeGreen: {
-                            50: '#f0fdf4',
-                            500: '#35a854',
-                            600: '#278c43',
-                            700: '#1f6f35',
+                            50: '#f4f3ff',
+                            500: '#7C6CFF',
+                            600: '#6756eb',
+                            700: '#5241d6',
                         },
                         cgeOrange: {
-                            50: '#fffbf0',
-                            500: '#f7931e',
-                            600: '#db7a14',
-                            700: '#b8610b',
+                            50: '#faf8ff',
+                            500: '#A78BFA',
+                            600: '#9072e8',
+                            700: '#795bd4',
                         },
                     }
                 }
@@ -48,16 +48,16 @@
         body {
             font-family: "{{ app()->getLocale() === 'ar' ? 'Cairo' : 'Outfit' }}", sans-serif;
             scroll-behavior: smooth;
-            background-color: #eef2f7;
+            background-color: #F8FAFC;
             color: #1e293b;
         }
         .gradient-text {
-            background: linear-gradient(135deg, #25aae2 0%, #35a854 50%, #f7931e 100%);
+            background: linear-gradient(135deg, #5B4CF0 0%, #7C6CFF 50%, #A78BFA 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         .hero-gradient {
-            background: linear-gradient(135deg, #f5f7fb 0%, #eef2f7 50%, #dfe7f0 100%);
+            background: linear-gradient(135deg, #fbfbfe 0%, #f8fafc 50%, #f1f3fe 100%);
         }
         /* Glassmorphism card styles */
         .glass-card {
@@ -67,7 +67,7 @@
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
         }
         .glass-card:hover {
-            border-color: rgba(37, 170, 226, 0.4);
+            border-color: rgba(91, 76, 240, 0.4);
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.06), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
     </style>
@@ -81,7 +81,7 @@
                 <!-- Logo -->
                 <div class="flex items-center">
                     <a href="{{ route('landing') }}" class="flex items-center space-x-2 space-x-reverse">
-                        <img src="{{ asset('logo.png') }}" alt="CGE Group Logo" class="h-12 w-auto object-contain">
+                        <img src="{{ asset('logo.png') }}" alt="Logo" class="h-12 w-auto object-contain">
                     </a>
                 </div>
 
@@ -156,9 +156,9 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                     <div class="lg:col-span-7 text-center lg:text-start space-y-6">
-                        <div class="inline-flex items-center space-x-2 space-x-reverse bg-cgeBlue-500/10 text-cgeBlue-600 px-4 py-1.5 rounded-full text-xs font-bold">
+                        <div class="inline-flex items-center space-x-2 space-x-reverse bg-cgeBlue-500/10 text-cgeBlue-650 px-4 py-1.5 rounded-full text-xs font-bold">
                             <span>✨</span>
-                            <span>{{ app()->getLocale() === 'ar' ? 'Creative Growth Educational Group' : 'مجموعة CGE للنمو التعليمي' }}</span>
+                            <span>{{ app()->getLocale() === 'ar' ? 'مجموعة نمو مبدع للتدريب والاستشارات' : 'Nomo Mobdea Training & Consulting Group' }}</span>
                         </div>
                         <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-800 tracking-tight leading-tight">
                             @if(app()->getLocale() === 'ar')
@@ -169,9 +169,9 @@
                         </h1>
                         <p class="text-base text-slate-500 leading-relaxed max-w-2xl mx-auto lg:mx-0">
                             @if(app()->getLocale() === 'ar')
-                                مجموعة CGE هي مؤسسة رائدة متخصصة في التدريب والتطوير والتأهيل المهني المعتمد للأفراد والمؤسسات لتلبية متطلبات سوق العمل المتطور باستمرار.
+                                مجموعة نمو مبدع للتدريب والاستشارات هي مؤسسة رائدة متخصصة في تقديم البرامج التدريبية المبتكرة والحلول الاستشارية المتميزة لتطوير الكوادر البشرية وتلبية متطلبات سوق العمل.
                             @else
-                                CGE Group is a leading institution specializing in professional training, development, and qualification for individuals and organizations to meet the evolving job market.
+                                Nomo Mobdea Training & Consulting Group is a leading institution specializing in professional training, development, and innovative consulting solutions to empower individuals and organizations.
                             @endif
                         </p>
                         
@@ -193,7 +193,7 @@
                             
                             <!-- Logo Container -->
                             <div class="absolute inset-4 bg-white border border-slate-100 rounded-3xl p-8 flex items-center justify-center shadow-2xl">
-                                <img src="{{ asset('logo.png') }}" alt="CGE" class="w-full h-auto object-contain">
+                                <img src="{{ asset('logo.png') }}" alt="Nomo Mobdea" class="w-full h-auto object-contain">
                             </div>
                         </div>
                     </div>
@@ -223,9 +223,9 @@
                             </h3>
                             <p class="text-slate-500 text-xs leading-relaxed">
                                 @if(app()->getLocale() === 'ar')
-                                    مجموعة CGE هي مؤسسة رائدة متخصصة في التدريب والتطوير والتأهيل المهني. نحن ملتزمون بتزويد الأفراد والمنظمات بالأدوات والمعرفة اللازمة للتفوق في عالم تنافسي ومتغير باستمرار.
+                                    مجموعة نمو مبدع للتدريب والاستشارات هي مؤسسة رائدة متخصصة في تقديم البرامج التدريبية الاحترافية والحلول الاستشارية المبتكرة. نحن ملتزمون بتمكين الأفراد والمؤسسات وتزويدهم بالمعرفة والمهارات اللازمة لتحقيق التفوق والريادة في سوق العمل.
                                 @else
-                                    CGE Group is a leading institution specializing in professional training, development, and qualification. We are dedicated to equipping individuals and organizations with the tools and knowledge to excel in a competitive and ever-evolving world.
+                                    Nomo Mobdea Training & Consulting Group is a leading institution specializing in professional training, development, and innovative consulting solutions. We are dedicated to empowering individuals and organizations with the knowledge and skills to achieve excellence in the job market.
                                 @endif
                             </p>
                         </div>
@@ -486,8 +486,7 @@
     <footer class="bg-slate-900 text-slate-400 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:flex sm:items-center sm:justify-between">
             <div class="flex justify-center sm:justify-start items-center space-x-2 space-x-reverse mb-4 sm:mb-0">
-                <img src="{{ asset('logo.png') }}" alt="CGE Logo" class="h-8 w-auto">
-                <span class="text-xs">© 2026 CGE Group. All rights reserved.</span>
+                <span class="text-xs">© 2026 مجموعة نمو مبدع للتدريب والاستشارات. جميع الحقوق محفوظة.</span>
             </div>
             <div class="flex justify-center space-x-6 space-x-reverse text-xs">
                 <a href="#hero" class="hover:text-white transition">{{ app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home' }}</a>

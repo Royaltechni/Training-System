@@ -279,4 +279,20 @@ class TeacherController extends Controller
 
         return view('teacher.certificate', compact('certificate'));
     }
+
+    public function verifyCertificatePublic($code)
+    {
+        $certificate = Certificate::where('certificate_code', $code)
+            ->with(['user.school', 'course.trainer'])
+            ->first();
+
+        if (!$certificate) {
+            abort(404, 'الشهادة المطلوبة غير صالحة أو غير مسجلة في نظامنا.');
+        }
+
+        $certificate->load(['user.school', 'course']);
+        $isPublicVerify = true;
+
+        return view('teacher.certificate', compact('certificate', 'isPublicVerify'));
+    }
 }

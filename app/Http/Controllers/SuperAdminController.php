@@ -302,22 +302,22 @@ class SuperAdminController extends Controller
         // Palette presets
         $palettes = [
             '1' => [
-                'primary' => '#25aae2',
-                'primary_hover' => '#1e8cb8',
-                'sidebar_bg' => '#0f172a',
-                'header_bg' => '#1e293b'
+                'primary' => '#5B4CF0',
+                'primary_hover' => '#493adb',
+                'sidebar_bg' => '#ffffff',
+                'header_bg' => '#ffffff'
             ],
             '2' => [
-                'primary' => '#35a854',
-                'primary_hover' => '#2b8a43',
-                'sidebar_bg' => '#142b1a',
-                'header_bg' => '#1c3d25'
+                'primary' => '#2563EB',
+                'primary_hover' => '#1d4ed8',
+                'sidebar_bg' => '#ffffff',
+                'header_bg' => '#ffffff'
             ],
             '3' => [
-                'primary' => '#f7931e',
-                'primary_hover' => '#db8216',
-                'sidebar_bg' => '#1e1e24',
-                'header_bg' => '#2d2d34'
+                'primary' => '#059669',
+                'primary_hover' => '#047857',
+                'sidebar_bg' => '#ffffff',
+                'header_bg' => '#ffffff'
             ]
         ];
 

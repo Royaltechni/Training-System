@@ -32,6 +32,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Public Course inquiry submissions
 Route::post('/course-inquiry', [InquiryController::class, 'store'])->name('inquiry.store');
 
+// Public Certificate Verification
+Route::get('/verify-certificate/{code}', [TeacherController::class, 'verifyCertificatePublic'])->name('certificate.verify');
+
 // Authenticated Routes
 Route::middleware(['auth'])->group(function () {
 
