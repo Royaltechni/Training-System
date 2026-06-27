@@ -59,10 +59,8 @@
             
             <!-- Header Brand -->
             <div class="relative z-10 flex items-center space-x-3 space-x-reverse">
-                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shadow-lg backdrop-blur-md">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
+                <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-lg">
+                    <img src="{{ asset('logo.png') }}" alt="Logo" class="max-h-full max-w-full object-contain">
                 </div>
                 <div>
                     <h2 class="text-lg font-black tracking-tight">مجموعة نمو مبدع</h2>
@@ -93,10 +91,8 @@
                 
                 <!-- Logo & Heading for Mobile -->
                 <div class="flex flex-col items-center text-center lg:items-start lg:text-right">
-                    <div class="lg:hidden w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#5B4CF0] to-[#7C6CFF] flex items-center justify-center shadow-lg shadow-indigo-500/25 mb-4">
-                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                        </svg>
+                    <div class="lg:hidden w-16 h-16 rounded-2xl bg-white flex items-center justify-center shadow-lg border border-slate-100 p-2.5 mb-4">
+                        <img src="{{ asset('logo.png') }}" alt="Logo" class="max-h-full max-w-full object-contain">
                     </div>
                     
                     <h2 class="text-2xl font-black text-slate-800">تسجيل الدخول</h2>
