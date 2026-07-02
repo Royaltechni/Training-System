@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -18,13 +17,31 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
+            'email'    => 'required|email',
             'password' => 'required',
         ]);
 
+        // if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        //     $request->session()->regenerate();
+        //     return $this->redirectUser(Auth::user());
+        // }
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+
+            $user = Auth::user();
+
+            // السماح للـ Super Admin فقط
+            if ($user->role !== 'super_admin') {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'email' => 'ليس لديك صلاحية لتسجيل الدخول.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
-            return $this->redirectUser(Auth::user());
+
+            return redirect()->route('admin.dashboard');
         }
 
         return back()->withErrors([
