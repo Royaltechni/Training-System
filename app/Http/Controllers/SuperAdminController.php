@@ -134,7 +134,7 @@ class SuperAdminController extends Controller
         $query->orderBy($sortBy, $sortOrder);
         $users = $query->paginate($perPage)->withQueryString();
 
-        $schools = School::all();
+        $schools = School::with('allowedCourses')->get();
         return view('admin.users', compact('users', 'schools'));
     }
 
@@ -146,6 +146,8 @@ class SuperAdminController extends Controller
             'password' => 'required|string|min:6',
             'role' => 'required|in:super_admin,trainer,school_admin,teacher',
             'school_id' => 'nullable|required_if:role,teacher,school_admin|exists:schools,id',
+            'course_ids' => 'nullable|array',
+            'course_ids.*' => 'exists:courses,id',
         ]);
 
         $data['password'] = Hash::make($data['password']);
@@ -155,14 +157,19 @@ class SuperAdminController extends Controller
             $data['school_id'] = null;
         }
 
-        User::create($data);
+        $user = User::create($data);
+
+        if ($user->role === 'teacher') {
+            $user->assignedCourses()->sync($request->input('course_ids', []));
+        }
 
         return back()->with('success', 'تم إنشاء الحساب بنجاح.');
     }
 
     public function editUser(User $user)
     {
-        $schools = School::all();
+        $schools = School::with('allowedCourses')->get();
+        $user->load('assignedCourses');
         return view('admin.users-edit', compact('user', 'schools'));
     }
 
@@ -174,6 +181,8 @@ class SuperAdminController extends Controller
             'password' => 'nullable|string|min:6',
             'role' => 'required|in:super_admin,trainer,school_admin,teacher',
             'school_id' => 'nullable|required_if:role,teacher,school_admin|exists:schools,id',
+            'course_ids' => 'nullable|array',
+            'course_ids.*' => 'exists:courses,id',
         ]);
 
         if (!empty($data['password'])) {
@@ -187,6 +196,12 @@ class SuperAdminController extends Controller
         }
 
         $user->update($data);
+
+        if ($user->role === 'teacher') {
+            $user->assignedCourses()->sync($request->input('course_ids', []));
+        } else {
+            $user->assignedCourses()->detach();
+        }
 
         return redirect()->route('admin.users')->with('success', 'تم تحديث حساب المستخدم بنجاح.');
     }
@@ -236,14 +251,15 @@ class SuperAdminController extends Controller
     public function assignCourse(Request $request)
     {
         $request->validate([
-            'course_id' => 'required|exists:courses,id',
+            'course_ids' => 'required|array',
+            'course_ids.*' => 'exists:courses,id',
             'school_id' => 'required|exists:schools,id',
         ]);
 
         $school = School::find($request->school_id);
-        $school->allowedCourses()->syncWithoutDetaching([$request->course_id]);
+        $school->allowedCourses()->syncWithoutDetaching($request->course_ids);
 
-        return back()->with('success', 'تم إتاحة الكورس للمدرسة بنجاح.');
+        return back()->with('success', 'تم إتاحة الكورسات المحددة للمدرسة بنجاح.');
     }
 
     public function unassignCourse(Request $request)

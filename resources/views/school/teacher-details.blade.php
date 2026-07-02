@@ -86,5 +86,68 @@
         </div>
 
     </div>
+
+    <!-- Course Allocation Card -->
+    <div class="bg-slate-800/30 border border-slate-700/40 rounded-3xl p-6 shadow-xl space-y-4">
+        <h3 class="font-bold text-white text-base border-b border-slate-750 pb-2">تخصيص الكورسات للمعلم</h3>
+        
+        <form action="{{ route('school.teachers.assign-courses', $teacher->id) }}" method="POST" class="space-y-4">
+            @csrf
+            
+            <div class="flex items-center mb-2 px-1">
+                <input type="checkbox" id="select_all_school_courses" class="ml-2 w-4 h-4 rounded text-primary-600 focus:ring-primary-500 border-slate-850 bg-slate-950/50">
+                <label for="select_all_school_courses" class="text-xs font-semibold text-slate-450 select-none cursor-pointer">تحديد الكل</label>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto border border-slate-800 rounded-2xl p-4 bg-slate-950/50">
+                @php
+                    $schoolCourses = auth()->user()->school->allowedCourses;
+                    $assignedCourseIds = $teacher->assignedCourses->pluck('id')->toArray();
+                @endphp
+                @forelse($schoolCourses as $c)
+                    <div class="flex items-center p-2 bg-slate-900/20 border border-slate-850 rounded-xl">
+                        <input type="checkbox" name="course_ids[]" value="{{ $c->id }}" id="school_course_{{ $c->id }}" 
+                            {{ in_array($c->id, $assignedCourseIds) ? 'checked' : '' }}
+                            class="school-course-checkbox ml-2 w-4 h-4 rounded text-primary-600 focus:ring-primary-500 border-slate-800 bg-slate-900/40">
+                        <label for="school_course_{{ $c->id }}" class="text-xs text-white select-none cursor-pointer font-medium">{{ $c->title }}</label>
+                    </div>
+                @empty
+                    <div class="col-span-2 text-center text-xs text-slate-500 py-4">
+                        لا توجد كورسات متاحة للمدرسة حالياً. يرجى التواصل مع مدير النظام.
+                    </div>
+                @endforelse
+            </div>
+
+            @if($schoolCourses->isNotEmpty())
+                <div class="flex justify-end pt-2">
+                    <button type="submit" class="px-6 py-2.5 bg-primary-600 hover:bg-primary-500 text-white rounded-xl font-bold text-xs shadow-md shadow-primary-600/20 transition">
+                        حفظ التعديلات وتحديث الصلاحيات
+                    </button>
+                </div>
+            @endif
+        </form>
+    </div>
+
 </div>
+
+<script>
+    document.getElementById('select_all_school_courses').addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.school-course-checkbox');
+        checkboxes.forEach(cb => cb.checked = this.checked);
+    });
+
+    const checkboxes = document.querySelectorAll('.school-course-checkbox');
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            const allChecked = Array.from(checkboxes).every(c => c.checked);
+            document.getElementById('select_all_school_courses').checked = allChecked;
+        });
+    });
+
+    // Run initially to set "Select All" checked state
+    if (checkboxes.length > 0) {
+        const allChecked = Array.from(checkboxes).every(c => c.checked);
+        document.getElementById('select_all_school_courses').checked = allChecked;
+    }
+</script>
 @endsection

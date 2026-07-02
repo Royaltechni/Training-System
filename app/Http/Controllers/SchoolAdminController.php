@@ -64,4 +64,27 @@ class SchoolAdminController extends Controller
 
         return view('school.teacher-details', compact('teacher'));
     }
+
+    public function assignCourses(Request $request, User $teacher)
+    {
+        // Security check: ensure teacher belongs to the admin's school
+        if ($teacher->school_id !== auth()->user()->school_id || $teacher->role !== 'teacher') {
+            abort(403, 'غير مصرح لك بتعديل بيانات هذا المعلم.');
+        }
+
+        $request->validate([
+            'course_ids' => 'nullable|array',
+            'course_ids.*' => 'exists:courses,id',
+        ]);
+
+        // Get only the courses allowed for the admin's school to ensure security
+        $schoolCourses = auth()->user()->school->allowedCourses->pluck('id')->toArray();
+        
+        // Filter the requested course_ids to ensure they only contain school's allowed courses
+        $validCourseIds = array_intersect($request->input('course_ids', []), $schoolCourses);
+
+        $teacher->assignedCourses()->sync($validCourseIds);
+
+        return back()->with('success', 'تم تحديث الدورات المخصصة للمعلم بنجاح.');
+    }
 }

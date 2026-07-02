@@ -100,20 +100,26 @@
     <!-- Course assignment form -->
     <div class="space-y-6">
         <div class="bg-slate-800/50 border border-slate-700/50 rounded-3xl p-6 shadow-xl sticky top-6">
-            <h3 class="text-lg font-bold text-white mb-6">{{ __('إتاحة كورس لمدرسة') }}</h3>
+            <h3 class="text-lg font-bold text-white mb-6">{{ __('إتاحة كورسات لمدرسة') }}</h3>
             
-            <form action="{{ route('admin.courses.assign') }}" method="POST" class="space-y-5">
+            <form action="{{ route('admin.courses.assign') }}" method="POST" class="space-y-5" onsubmit="return validateForm()">
                 @csrf
                 
                 <div>
-                    <label for="course_id" class="block text-xs font-semibold text-slate-400 mb-2">{{ __('الدورة التدريبية') }}</label>
-                    <select name="course_id" id="course_id" required
-                        class="w-full px-4 py-3 bg-slate-950/50 border border-slate-800 focus:border-primary-500 rounded-2xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition duration-150">
-                        <option value="">— {{ __('اختر الدورة') }} —</option>
+                    <label class="block text-xs font-semibold text-slate-400 mb-2">{{ __('الدورات التدريبية المتاحة') }}</label>
+                    <div class="flex items-center mb-2 px-1">
+                        <input type="checkbox" id="select_all_courses" class="ml-2 w-4 h-4 rounded text-primary-600 focus:ring-primary-500 border-slate-850 bg-slate-950/50">
+                        <label for="select_all_courses" class="text-xs font-semibold text-slate-450 select-none cursor-pointer">{{ __('تحديد الكل') }}</label>
+                    </div>
+                    <div class="max-h-60 overflow-y-auto space-y-2 border border-slate-800 rounded-2xl p-4 bg-slate-950/50 shadow-inner">
                         @foreach(\App\Models\Course::all() as $c)
-                            <option value="{{ $c->id }}">{{ $c->title }}</option>
+                            <div class="flex items-center">
+                                <input type="checkbox" name="course_ids[]" value="{{ $c->id }}" id="course_{{ $c->id }}" class="course-checkbox ml-2 w-4 h-4 rounded text-primary-600 focus:ring-primary-500 border-slate-800 bg-slate-900/40">
+                                <label for="course_{{ $c->id }}" class="text-xs text-white select-none cursor-pointer font-medium">{{ $c->title }}</label>
+                            </div>
                         @endforeach
-                    </select>
+                    </div>
+                    <p id="error-message" class="text-xs text-red-500 mt-1 hidden">{{ __('يرجى تحديد كورس واحد على الأقل.') }}</p>
                 </div>
 
                 <div>
@@ -128,10 +134,36 @@
                 </div>
 
                 <button type="submit" class="w-full py-3.5 bg-primary-600 hover:bg-primary-500 text-white rounded-2xl font-bold text-sm shadow-lg shadow-primary-600/30 transition duration-150">
-                    {{ __('تأكيد إتاحة الدورة') }}
+                    {{ __('تأكيد إتاحة الدورات المحددة') }}
                 </button>
             </form>
         </div>
+
+        <script>
+            document.getElementById('select_all_courses').addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('.course-checkbox');
+                checkboxes.forEach(cb => cb.checked = this.checked);
+            });
+
+            const checkboxes = document.querySelectorAll('.course-checkbox');
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const allChecked = Array.from(checkboxes).every(c => c.checked);
+                    document.getElementById('select_all_courses').checked = allChecked;
+                });
+            });
+
+            function validateForm() {
+                const checkedCount = document.querySelectorAll('.course-checkbox:checked').length;
+                const errorMsg = document.getElementById('error-message');
+                if (checkedCount === 0) {
+                    errorMsg.classList.remove('hidden');
+                    return false;
+                }
+                errorMsg.classList.add('hidden');
+                return true;
+            }
+        </script>
     </div>
 </div>
 @endsection

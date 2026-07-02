@@ -175,6 +175,18 @@
                     </select>
                 </div>
 
+                <!-- Courses selection - conditionally visible for teacher -->
+                <div id="courses-container" class="space-y-3 hidden">
+                    <label class="block text-xs font-semibold text-slate-400 mb-2">{{ __('الدورات التدريبية المخصصة للمعلم') }}</label>
+                    <div class="flex items-center mb-1 px-1">
+                        <input type="checkbox" id="select_all_teacher_courses" class="ml-2 w-4 h-4 rounded text-primary-600 focus:ring-primary-500 border-slate-850 bg-slate-950/50">
+                        <label for="select_all_teacher_courses" class="text-xs font-semibold text-slate-450 select-none cursor-pointer">{{ __('تحديد الكل') }}</label>
+                    </div>
+                    <div id="teacher-courses-list" class="max-h-60 overflow-y-auto space-y-2 border border-slate-800 rounded-2xl p-4 bg-slate-950/50 shadow-inner">
+                        <!-- Checkboxes will be populated dynamically -->
+                    </div>
+                </div>
+
                 <button type="submit" class="w-full py-3.5 bg-primary-600 hover:bg-primary-500 text-white rounded-2xl font-bold text-sm shadow-lg shadow-primary-600/30 transition duration-150">
                     {{ __('إنشاء الحساب') }}
                 </button>
@@ -184,6 +196,20 @@
 </div>
 
 <script>
+    // Map of school ID to its allowed courses
+    const schoolCoursesMap = {
+        @foreach($schools as $school)
+            "{{ $school->id }}": [
+                @foreach($school->allowedCourses as $c)
+                    { id: {{ $c->id }}, title: "{{ addslashes($c->title) }}" },
+                @endforeach
+            ],
+        @endforeach
+    };
+
+    // Pre-assigned course IDs is empty for user creation
+    const assignedCourseIds = [];
+
     function toggleSchoolField() {
         const role = document.getElementById('role').value;
         const container = document.getElementById('school-container');
@@ -197,7 +223,69 @@
             schoolSelect.required = false;
             schoolSelect.value = '';
         }
+        
+        updateTeacherCourses();
     }
+
+    function updateTeacherCourses() {
+        const role = document.getElementById('role').value;
+        const schoolId = document.getElementById('school_id').value;
+        const coursesContainer = document.getElementById('courses-container');
+        const coursesList = document.getElementById('teacher-courses-list');
+        
+        if (role === 'teacher' && schoolId) {
+            coursesContainer.classList.remove('hidden');
+            coursesList.innerHTML = '';
+            
+            const courses = schoolCoursesMap[schoolId] || [];
+            
+            if (courses.length === 0) {
+                coursesList.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">{{ __('لا توجد دورات متاحة لمدرسة هذا المعلم. يرجى إتاحة دورات للمدرسة أولاً.') }}</p>`;
+                document.getElementById('select_all_teacher_courses').disabled = true;
+                document.getElementById('select_all_teacher_courses').checked = false;
+                return;
+            }
+            
+            document.getElementById('select_all_teacher_courses').disabled = false;
+            
+            courses.forEach(c => {
+                const isChecked = assignedCourseIds.includes(c.id) ? 'checked' : '';
+                const div = document.createElement('div');
+                div.className = 'flex items-center';
+                div.innerHTML = `
+                    <input type="checkbox" name="course_ids[]" value="${c.id}" id="teacher_course_${c.id}" ${isChecked} class="teacher-course-checkbox ml-2 w-4 h-4 rounded text-primary-600 focus:ring-primary-500 border-slate-800 bg-slate-900/40">
+                    <label for="teacher_course_${c.id}" class="text-xs text-slate-700 select-none cursor-pointer font-medium">${c.title}</label>
+                `;
+                coursesList.appendChild(div);
+            });
+
+            // Bind individual checkbox events
+            const checkboxes = document.querySelectorAll('.teacher-course-checkbox');
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const allChecked = Array.from(checkboxes).every(c => c.checked);
+                    document.getElementById('select_all_teacher_courses').checked = allChecked;
+                });
+            });
+
+            // Set initial "Select All" checked state
+            const allChecked = Array.from(checkboxes).every(c => c.checked) && checkboxes.length > 0;
+            document.getElementById('select_all_teacher_courses').checked = allChecked;
+
+        } else {
+            coursesContainer.classList.add('hidden');
+            coursesList.innerHTML = '';
+        }
+    }
+
+    document.getElementById('school_id').addEventListener('change', updateTeacherCourses);
+    document.getElementById('role').addEventListener('change', updateTeacherCourses);
+
+    document.getElementById('select_all_teacher_courses').addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.teacher-course-checkbox');
+        checkboxes.forEach(cb => cb.checked = this.checked);
+    });
+
     // Run on startup
     document.addEventListener('DOMContentLoaded', toggleSchoolField);
 </script>

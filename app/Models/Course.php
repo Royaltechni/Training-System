@@ -28,6 +28,11 @@ class Course extends Model
         return $this->belongsToMany(School::class, 'school_course');
     }
 
+    public function assignedUsers()
+    {
+        return $this->belongsToMany(User::class, 'course_user');
+    }
+
     public function progress()
     {
         return $this->hasMany(CourseProgress::class);

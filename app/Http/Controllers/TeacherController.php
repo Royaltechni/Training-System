@@ -15,19 +15,20 @@ class TeacherController extends Controller
 {
     public function dashboard()
     {
-        $school = auth()->user()->school;
+        $user = auth()->user();
+        $school = $user->school;
 
         if (!$school) {
             abort(403, 'حسابك غير مرتبط بأي مدرسة حالياً. يرجى مراجعة مدير النظام.');
         }
 
-        // Fetch courses allowed for this school
-        $courses = $school->allowedCourses()
+        // Fetch courses assigned directly to this teacher
+        $courses = $user->assignedCourses()
             ->with(['videos', 'quiz'])
             ->get();
 
         // Get progress for each course
-        $progressList = CourseProgress::where('user_id', auth()->id())
+        $progressList = CourseProgress::where('user_id', $user->id)
             ->get()
             ->keyBy('course_id');
 
@@ -36,10 +37,10 @@ class TeacherController extends Controller
 
     public function showCourse(Course $course)
     {
-        $school = auth()->user()->school;
+        $user = auth()->user();
         
-        // Security check
-        if (!$school || !$school->allowedCourses->contains($course->id)) {
+        // Security check: ensure course is assigned to this teacher
+        if (!$user->assignedCourses->contains($course->id)) {
             abort(403, 'غير مسموح لك بالوصول لهذا الكورس.');
         }
 
@@ -63,8 +64,8 @@ class TeacherController extends Controller
 
     public function completeVideo(Request $request, Course $course, Video $video)
     {
-        $school = auth()->user()->school;
-        if (!$school || !$school->allowedCourses->contains($course->id) || $video->course_id !== $course->id) {
+        $user = auth()->user();
+        if (!$user->assignedCourses->contains($course->id) || $video->course_id !== $course->id) {
             abort(403);
         }
 
@@ -124,8 +125,8 @@ class TeacherController extends Controller
 
     public function showQuiz(Course $course)
     {
-        $school = auth()->user()->school;
-        if (!$school || !$school->allowedCourses->contains($course->id)) {
+        $user = auth()->user();
+        if (!$user->assignedCourses->contains($course->id)) {
             abort(403);
         }
 
@@ -187,8 +188,8 @@ class TeacherController extends Controller
 
     public function submitQuiz(Request $request, Course $course)
     {
-        $school = auth()->user()->school;
-        if (!$school || !$school->allowedCourses->contains($course->id)) {
+        $user = auth()->user();
+        if (!$user->assignedCourses->contains($course->id)) {
             abort(403);
         }
 

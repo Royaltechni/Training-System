@@ -109,6 +109,7 @@ Route::middleware(['auth'])->group(function () {
         // View Teacher and Progress (Guarded by dynamic permission view_teachers)
         Route::middleware(['permission:view_teachers'])->group(function() {
             Route::get('/teachers/{teacher}', [SchoolAdminController::class, 'teacherDetails'])->name('school.teachers.show');
+            Route::post('/teachers/{teacher}/assign-courses', [SchoolAdminController::class, 'assignCourses'])->name('school.teachers.assign-courses');
         });
     });
 
