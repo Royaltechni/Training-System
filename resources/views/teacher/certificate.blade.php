@@ -5,7 +5,7 @@
     $title_ar = \App\Models\Setting::get('certificate_title_ar', 'شهادة إتمام برنامج تدريبي');
     $title_en = \App\Models\Setting::get('certificate_title_en', 'Certificate of Course Completion');
 
-    $default_body_ar = 'تشهد إدارة مجموعة نمو مبدع للتدريب والاستشارات بأن المعلم / المعلمة {name} التابع لمدرسة {school} قد أكمل بنجاح واجتاز كافة المتطلبات المقررة للدورة التدريبية بعنوان {course} بمعدل حضور بلغ {hours} ساعة تدريبية معتمدة ودرجة اجتياز بلغت {score}%.';
+    $default_body_ar = 'تشهد إدارة منصة السدو بأن المعلم / المعلمة {name} التابع لمدرسة {school} قد أكمل بنجاح واجتاز كافة المتطلبات المقررة للدورة التدريبية بعنوان {course} بمعدل حضور بلغ {hours} ساعة تدريبية معتمدة ودرجة اجتياز بلغت {score}%.';
     $default_body_en = 'This is to certify that the teacher {name} from {school} has successfully completed and passed all the requirements of the training course titled {course} with a credit of {hours} training hours and an overall score of {score}%.';
 
     $body_ar = \App\Models\Setting::get('certificate_body_ar', $default_body_ar);
@@ -148,7 +148,7 @@
                 <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">✓</div>
                 <div class="text-right">
                     <h4 class="text-xs font-bold">تم التحقق بنجاح من صحة الشهادة</h4>
-                    <p class="text-[10px] text-emerald-600 mt-0.5">هذه شهادة معتمدة وصادرة رسمياً من مجموعة نمو مبدع للتدريب والاستشارات.</p>
+                    <p class="text-[10px] text-emerald-600 mt-0.5">هذه شهادة معتمدة وصادرة رسمياً من منصة السدو.</p>
                 </div>
             </div>
             <span class="text-[10px] bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-bold">نشطة وصالحة</span>
@@ -187,7 +187,7 @@
             <div class="flex flex-col items-center space-y-2">
                 <div class="w-12 h-12 rounded-full flex items-center justify-center mb-2">
                     @if($logo && file_exists(public_path($logo)))
-                        <img src="{{ asset($logo) }}" alt="Logo" class="max-h-full max-w-full object-contain">
+                        <img src="{{ asset($logo) }}" alt="السدو | Al Sadu" class="max-h-full max-w-full object-contain">
                     @else
                         <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#d4af37] to-[#f3e5ab] flex items-center justify-center shadow-lg">
                             <svg class="w-7 h-7 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -196,7 +196,7 @@
                         </div>
                     @endif
                 </div>
-                <h1 class="text-sm font-black tracking-widest text-[#d4af37] uppercase">مجموعة نمو مبدع للتدريب والاستشارات</h1>
+                <h1 class="text-sm font-black tracking-widest text-[#d4af37] uppercase">منصة السدو</h1>
             </div>
 
             <!-- Title -->
@@ -234,7 +234,7 @@
                 <!-- Gold Seal -->
                 <div class="flex items-center justify-center shrink-0">
                     <div class="w-20 h-20 rounded-full border-4 border-double border-[#d4af37] bg-white flex flex-col items-center justify-center shadow-lg relative transform rotate-12">
-                        <span class="text-[8px] font-bold text-[#d4af37]">نمو مبدع</span>
+                        <span class="text-[8px] font-bold text-[#d4af37]">السدو</span>
                         <div class="w-10 h-10 border border-dashed border-[#d4af37] rounded-full flex items-center justify-center my-0.5">
                             <span class="text-[9px] font-black text-slate-850">ختم معتمد</span>
                         </div>
@@ -245,7 +245,7 @@
                 <!-- Signature 2 -->
                 <div class="flex flex-col items-center space-y-1">
                     <p class="text-slate-400">المشرف العام للمنصة</p>
-                    <p class="font-bold text-slate-800 font-serif">مجموعة نمو مبدع</p>
+                    <p class="font-bold text-slate-800 font-serif">منصة السدو</p>
                     <div class="w-24 h-px bg-slate-300 mt-4"></div>
                     <span class="text-[9px] text-slate-400">توقيع معتمد</span>
                 </div>

@@ -22,7 +22,7 @@
                     <div class="flex items-center space-x-6 space-x-reverse">
                         <div class="w-24 h-24 rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-center justify-center">
                             @if(isset($logo) && $logo)
-                                <img src="{{ asset($logo) }}" alt="Current Logo" class="max-h-full max-w-full object-contain">
+                                <img src="{{ asset($logo) }}" alt="شعار السدو" class="max-h-full max-w-full object-contain">
                             @else
                                 <span class="text-slate-300 text-xs">لا يوجد شعار</span>
                             @endif
@@ -48,7 +48,7 @@
                             <input type="radio" name="theme_option" value="1" class="absolute top-4 left-4" {{ (isset($colors['primary']) && $colors['primary'] === '#5B4CF0') || !isset($colors) ? 'checked' : '' }}>
                             <div class="flex items-center space-x-2 space-x-reverse mb-3 pr-6">
                                 <span class="w-4 h-4 rounded-full bg-[#5B4CF0]"></span>
-                                <span class="text-xs font-bold text-slate-800">البنفسجي الزاهي (نمو مبدع)</span>
+                                <span class="text-xs font-bold text-slate-800">البنفسجي الزاهي (السدو)</span>
                             </div>
                             <div class="flex space-x-1.5 space-x-reverse">
                                 <span class="w-6 h-2 rounded-full bg-[#5B4CF0]"></span>

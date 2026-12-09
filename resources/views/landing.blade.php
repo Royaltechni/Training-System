@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ app()->getLocale() === 'ar' ? 'مجموعة نمو مبدع للتدريب والاستشارات | منصة التدريب' : 'Nomo Mobdea Training & Consulting Group | Training Platform' }}</title>
+    <title>{{ app()->getLocale() === 'ar' ? 'منصة السدو | منصة التدريب' : 'Al Sadu Platform | Training Platform' }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,7 +82,7 @@
                 <!-- Logo -->
                 <div class="flex items-center">
                     <a href="{{ route('landing') }}" class="flex items-center space-x-2 space-x-reverse">
-                        <img src="{{ asset('logo.png') }}" alt="Logo" class="h-12 w-auto object-contain">
+                        <img src="{{ asset('logo.png') }}" alt="السدو | Al Sadu" class="h-12 w-auto object-contain">
                     </a>
                 </div>
 
@@ -158,7 +159,7 @@
                     <div class="lg:col-span-7 text-center lg:text-start space-y-6">
                         <div class="inline-flex items-center space-x-2 space-x-reverse bg-cgeBlue-500/10 text-cgeBlue-650 px-4 py-1.5 rounded-full text-xs font-bold">
                             <span>✨</span>
-                            <span>{{ app()->getLocale() === 'ar' ? 'مجموعة نمو مبدع للتدريب والاستشارات' : 'Nomo Mobdea Training & Consulting Group' }}</span>
+                            <span>{{ app()->getLocale() === 'ar' ? 'منصة السدو' : 'Al Sadu Platform' }}</span>
                         </div>
                         <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-800 tracking-tight leading-tight">
                             @if(app()->getLocale() === 'ar')
@@ -169,9 +170,9 @@
                         </h1>
                         <p class="text-base text-slate-500 leading-relaxed max-w-2xl mx-auto lg:mx-0">
                             @if(app()->getLocale() === 'ar')
-                                مجموعة نمو مبدع للتدريب والاستشارات هي مؤسسة رائدة متخصصة في تقديم البرامج التدريبية المبتكرة والحلول الاستشارية المتميزة لتطوير الكوادر البشرية وتلبية متطلبات سوق العمل.
+                                منصة السدو هي مؤسسة رائدة متخصصة في تقديم البرامج التدريبية المبتكرة والحلول الاستشارية المتميزة لتطوير الكوادر البشرية وتلبية متطلبات سوق العمل.
                             @else
-                                Nomo Mobdea Training & Consulting Group is a leading institution specializing in professional training, development, and innovative consulting solutions to empower individuals and organizations.
+                                Al Sadu Platform is a leading institution specializing in professional training, development, and innovative consulting solutions to empower individuals and organizations.
                             @endif
                         </p>
                         
@@ -193,7 +194,7 @@
                             
                             <!-- Logo Container -->
                             <div class="absolute inset-4 bg-white border border-slate-100 rounded-3xl p-8 flex items-center justify-center shadow-2xl">
-                                <img src="{{ asset('logo.png') }}" alt="Nomo Mobdea" class="w-full h-auto object-contain">
+                                <img src="{{ asset('logo.png') }}" alt="Al Sadu" class="w-full h-auto object-contain">
                             </div>
                         </div>
                     </div>
@@ -223,9 +224,9 @@
                             </h3>
                             <p class="text-slate-500 text-xs leading-relaxed">
                                 @if(app()->getLocale() === 'ar')
-                                    مجموعة نمو مبدع للتدريب والاستشارات هي مؤسسة رائدة متخصصة في تقديم البرامج التدريبية الاحترافية والحلول الاستشارية المبتكرة. نحن ملتزمون بتمكين الأفراد والمؤسسات وتزويدهم بالمعرفة والمهارات اللازمة لتحقيق التفوق والريادة في سوق العمل.
+                                    منصة السدو هي مؤسسة رائدة متخصصة في تقديم البرامج التدريبية الاحترافية والحلول الاستشارية المبتكرة. نحن ملتزمون بتمكين الأفراد والمؤسسات وتزويدهم بالمعرفة والمهارات اللازمة لتحقيق التفوق والريادة في سوق العمل.
                                 @else
-                                    Nomo Mobdea Training & Consulting Group is a leading institution specializing in professional training, development, and innovative consulting solutions. We are dedicated to empowering individuals and organizations with the knowledge and skills to achieve excellence in the job market.
+                                    Al Sadu Platform is a leading institution specializing in professional training, development, and innovative consulting solutions. We are dedicated to empowering individuals and organizations with the knowledge and skills to achieve excellence in the job market.
                                 @endif
                             </p>
                         </div>
@@ -486,7 +487,7 @@
     <footer class="bg-slate-900 text-slate-400 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:flex sm:items-center sm:justify-between">
             <div class="flex justify-center sm:justify-start items-center space-x-2 space-x-reverse mb-4 sm:mb-0">
-                <span class="text-xs">© 2026 مجموعة نمو مبدع للتدريب والاستشارات. جميع الحقوق محفوظة.</span>
+                <span class="text-xs">© 2026 منصة السدو. جميع الحقوق محفوظة.</span>
             </div>
             <div class="flex justify-center space-x-6 space-x-reverse text-xs">
                 <a href="#hero" class="hover:text-white transition">{{ app()->getLocale() === 'ar' ? 'الرئيسية' : 'Home' }}</a>

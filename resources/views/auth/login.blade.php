@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول | نمو مبدع</title>
+    <title>تسجيل الدخول | السدو</title>
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -99,11 +100,11 @@
             <div class="relative z-10">
                 <a href="/" class="flex items-center gap-3">
                     <div class="w-14 h-14 bg-white rounded-2xl shadow-xl flex items-center justify-center p-3 border border-indigo-50">
-                        <img src="{{ asset('logo.png') }}" alt="Logo" class="max-h-full">
+                        <img src="{{ asset('logo.png') }}" alt="السدو | Al Sadu" class="max-h-full">
                     </div>
                     <div>
-                        <h2 class="text-2xl font-black text-indigo-900 tracking-tighter">نمو مبدع</h2>
-                        <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-[0.3em]">بوابتك للإبداع</p>
+                        <h2 class="text-2xl font-black text-indigo-900 tracking-tighter">السدو</h2>
+                        <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-[0.3em]">ننسج مهارات اليوم لتعليم الغد</p>
                     </div>
                 </a>
             </div>
@@ -119,7 +120,7 @@
                 </h1>
                 
                 <p class="text-slate-500 leading-relaxed text-sm max-w-xs">
-                    مجموعة نمو مبدع.. نصنع المستقبل من خلال تمكين الكوادر البشرية بأحدث الأدوات التعليمية العالمية.
+                    منصة السدو.. نصنع المستقبل من خلال تمكين الكوادر البشرية بأحدث الأدوات التعليمية العالمية.
                 </p>
             </div>
 
@@ -129,7 +130,7 @@
                     <div class="w-10 h-10 rounded-full border-2 border-white bg-pink-100 flex items-center justify-center text-[10px] font-bold">✨</div>
                     <div class="w-10 h-10 rounded-full border-2 border-white bg-aqua/20 flex items-center justify-center text-[10px] font-bold">🚀</div>
                 </div>
-                <p class="text-[10px] text-slate-400 font-bold uppercase">© 2026 Nomo Mobdea</p>
+                <p class="text-[10px] text-slate-400 font-bold uppercase">© 2026 Al Sadu</p>
             </div>
 
             <!-- شكل ديكوري عائم في الخلفية -->
