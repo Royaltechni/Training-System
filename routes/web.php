@@ -90,6 +90,8 @@ Route::middleware(['auth'])->group(function () {
 
         // Video Uploads (Guarded by dynamic permission upload_videos)
         Route::middleware(['permission:upload_videos'])->group(function() {
+            Route::post('/courses/{course}/bunny-videos', [\App\Http\Controllers\BunnyVideoController::class, 'store'])->middleware('throttle:20,1')->name('trainer.bunny.store');
+            Route::get('/bunny-videos/{video}/status', [\App\Http\Controllers\BunnyVideoController::class, 'status'])->middleware('throttle:60,1')->name('trainer.bunny.status');
             Route::post('/courses/{course}/videos', [TrainerController::class, 'storeVideo'])->name('trainer.videos.store');
             Route::post('/videos/{video}/delete', [TrainerController::class, 'deleteVideo'])->name('trainer.videos.delete');
         });
@@ -115,6 +117,10 @@ Route::middleware(['auth'])->group(function () {
 
     // 4. Teacher Dashboard & Quiz
     Route::middleware(['role:teacher'])->prefix('teacher')->group(function () {
+        Route::get('/payment-simulation', [\App\Http\Controllers\PaymentSimulationController::class, 'index'])->name('teacher.payment-simulation');
+        Route::post('/payment-simulation/courses/{course}', [\App\Http\Controllers\PaymentSimulationController::class, 'start'])->name('teacher.payment-simulation.start');
+        Route::get('/payment-simulation/{reference}', [\App\Http\Controllers\PaymentSimulationController::class, 'checkout'])->name('teacher.payment-simulation.checkout');
+        Route::post('/payment-simulation/{reference}', [\App\Http\Controllers\PaymentSimulationController::class, 'complete'])->name('teacher.payment-simulation.complete');
         Route::get('/dashboard', [TeacherController::class, 'dashboard'])->name('teacher.dashboard');
         
         // Watch Course & Videos (Guarded by dynamic permission watch_videos)

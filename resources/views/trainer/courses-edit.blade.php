@@ -64,7 +64,7 @@
 
                 @if(auth()->user()->hasPermission('upload_videos'))
                     <!-- Add Video Form -->
-                    <form action="{{ route('trainer.videos.store', $course->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4 mb-8 p-4 bg-slate-900/40 border border-slate-800 rounded-2xl">
+                    <form id="video-upload-form" data-bunny-url="{{ route('trainer.bunny.store', $course->id) }}" data-course="{{ $course->id }}" action="{{ route('trainer.videos.store', $course->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4 mb-8 p-4 bg-slate-900/40 border border-slate-800 rounded-2xl">
                         @csrf
                         <h4 class="text-xs font-bold text-primary-400">إضافة فيديو جديد</h4>
                         
@@ -81,6 +81,7 @@
                                     class="w-full px-3 py-2 bg-slate-950/50 border border-slate-800 focus:border-primary-500 rounded-xl text-xs text-white focus:outline-none">
                                     <option value="url" selected>رابط خارجي (Vimeo / MP4 / Youtube)</option>
                                     <option value="file">رفع ملف محلي (MP4 / WebM)</option>
+                                    <option value="bunny" @disabled(!app(\App\Services\BunnyStream::class)->configured())>رفع فيديو كبير إلى Bunny Stream</option>
                                 </select>
                             </div>
 
@@ -99,12 +100,18 @@
 
                             <!-- File Input -->
                             <div class="col-span-2 hidden" id="video-file-container">
-                                <label for="video_file" class="block text-[10px] font-semibold text-slate-400 mb-1">اختر ملف الفيديو (الحد الأقصى 50MB)</label>
+                                <label for="video_file" id="video-file-label" class="block text-[10px] font-semibold text-slate-400 mb-1">اختر ملف الفيديو (الحد الأقصى 50MB للرفع المحلي)</label>
                                 <input type="file" name="video_file" id="video_file" accept="video/*"
                                     class="w-full px-3 py-1.5 bg-slate-950/50 border border-slate-800 focus:border-primary-500 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none">
                             </div>
                         </div>
 
+                        @unless(app(\App\Services\BunnyStream::class)->configured())
+                            <p class="text-xs text-amber-400">رفع الفيديوهات الكبيرة متاح بعد تفعيل خدمة Bunny Stream بواسطة مدير المنصة.</p>
+                        @endunless
+                        <p id="bunny-upload-status" role="status" aria-live="polite" class="text-xs text-primary-400"></p>
+                        <progress id="bunny-upload-progress" max="100" value="0" class="hidden w-full"></progress>
+                        <button id="bunny-upload-pause" type="button" class="hidden text-xs text-amber-400">إيقاف مؤقت</button>
                         <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition">
                             حفظ وإضافة الفيديو
                         </button>
@@ -124,6 +131,11 @@
                                 <span class="w-7 h-7 bg-slate-800 text-xs font-bold rounded-lg flex items-center justify-center shrink-0 text-slate-400 border border-slate-700">{{ $video->sort_order }}</span>
                                 <div class="overflow-hidden">
                                     <span class="block text-xs font-bold text-white truncate">{{ $video->title }}</span>
+                                    @if($video->bunny_video_id)
+                                        <span class="text-xs text-primary-400" data-bunny-status="{{ route('trainer.bunny.status', $video) }}" data-state="{{ $video->stream_status }}">
+                                            {{ ['ready' => 'جاهز للمشاهدة', 'uploading' => 'في انتظار اكتمال الرفع', 'processing' => 'جارٍ تجهيز الفيديو', 'failed' => 'فشل تجهيز الفيديو؛ احذفه وأعد الرفع'][$video->stream_status] ?? 'جارٍ التجهيز' }}
+                                        </span>
+                                    @endif
                                     <span class="text-[10px] text-slate-500 truncate block mt-0.5" dir="ltr">{{ $video->video_path }}</span>
                                 </div>
                             </div>
@@ -291,6 +303,8 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
+<script src="{{ asset('js/bunny-upload.js') }}" defer></script>
 <script>
     function toggleVideoSource() {
         const type = document.getElementById('video_type').value;
@@ -299,7 +313,10 @@
         const urlInput = document.getElementById('video_url');
         const fileInput = document.getElementById('video_file');
 
-        if (type === 'file') {
+        document.getElementById('video-file-label').textContent = type === 'bunny'
+            ? 'اختر الفيديو — رفع مباشر مع استكمال عند انقطاع الاتصال'
+            : 'اختر ملف الفيديو (الحد الأقصى 50MB للرفع المحلي)';
+        if (type === 'file' || type === 'bunny') {
             urlContainer.classList.add('hidden');
             fileContainer.classList.remove('hidden');
             urlInput.required = false;

@@ -33,7 +33,13 @@
                         }
                     @endphp
                     
-                    @if($isYoutube && $embedUrl)
+                    @if($currentVideo->bunny_video_id)
+                        @if($bunnyEmbedUrl)
+                            <iframe id="bunny-player" title="{{ $currentVideo->title }}" class="w-full h-full" src="{{ $bunnyEmbedUrl }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                        @else
+                            <p class="text-slate-400 p-6">تشغيل الفيديو غير متاح حاليًا. تواصل مع مدير المنصة.</p>
+                        @endif
+                    @elseif($isYoutube && $embedUrl)
                         <iframe id="youtube-player" class="w-full h-full" src="{{ $embedUrl }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     @else
                         <!-- Native video player -->
@@ -169,7 +175,10 @@
     </div>
 </div>
 
-@if($currentVideo && !$isCompleted)
+@if($currentVideo && !in_array($currentVideo->id, $completedVideoIds))
+@if($currentVideo->bunny_video_id)
+<script src="https://cdn.embed.ly/player-0.1.0.min.js"></script>
+@endif
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const watchedSeconds = new Set();
@@ -215,6 +224,20 @@
         }
 
         // HTML5 Player setup
+        const bunnyIframe = document.getElementById('bunny-player');
+        if (bunnyIframe && window.playerjs) {
+            const bunnyPlayer = new playerjs.Player(bunnyIframe);
+            bunnyPlayer.on('ready', () => {
+                bunnyPlayer.on('timeupdate', (data) => {
+                    const sec = Math.floor(data.seconds);
+                    if (sec >= 0 && sec < data.duration) {
+                        watchedSeconds.add(sec);
+                        checkProgress(watchedSeconds.size, data.duration);
+                    }
+                });
+            });
+        }
+
         const video = document.getElementById('video-player');
         if (video) {
             video.addEventListener('timeupdate', () => {

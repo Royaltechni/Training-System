@@ -115,6 +115,11 @@ class TrainerController extends Controller
         }
 
         // Delete physical file if exists locally
+        if ($video->bunny_video_id) {
+            abort_unless((string) $video->bunny_library_id === (string) config('bunny.library_id'), 409);
+            app(\App\Services\BunnyStream::class)->request('DELETE', '/'.$video->bunny_video_id);
+        }
+
         if (strpos($video->video_path, '/uploads/videos/') === 0) {
             $filePath = public_path($video->video_path);
             if (File::exists($filePath)) {

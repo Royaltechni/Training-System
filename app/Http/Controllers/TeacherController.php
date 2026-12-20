@@ -44,7 +44,7 @@ class TeacherController extends Controller
             abort(403, 'غير مسموح لك بالوصول لهذا الكورس.');
         }
 
-        $course->load('videos');
+        $course->load(['videos' => fn ($query) => $query->where('stream_status', 'ready')]);
 
         // Get or create progress
         $progress = CourseProgress::firstOrCreate(
@@ -59,11 +59,20 @@ class TeacherController extends Controller
             return !in_array($video->id, $completedVideoIds);
         }) ?? $course->videos->first();
 
-        return view('teacher.course-view', compact('course', 'progress', 'completedVideoIds', 'currentVideo'));
+        if (request()->filled('video')) {
+            $currentVideo = $course->videos->firstWhere('id', (int) request('video'));
+            abort_unless($currentVideo, 404);
+        }
+        $bunnyEmbedUrl = $currentVideo?->bunny_video_id
+            ? app(\App\Services\BunnyStream::class)->embedUrl($currentVideo) : null;
+
+        return response()->view('teacher.course-view', compact('course', 'progress', 'completedVideoIds', 'currentVideo', 'bunnyEmbedUrl'))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function completeVideo(Request $request, Course $course, Video $video)
     {
+        abort_unless($video->stream_status === 'ready', 409);
         $user = auth()->user();
         if (!$user->assignedCourses->contains($course->id) || $video->course_id !== $course->id) {
             abort(403);
@@ -87,7 +96,7 @@ class TeacherController extends Controller
         $progress->completed_videos = array_values($completed);
         
         // Calculate progress percentage
-        $totalVideos = $course->videos()->count();
+        $totalVideos = $course->videos()->where('stream_status', 'ready')->count();
         if ($totalVideos > 0) {
             $progress->progress_percent = round((count($completed) / $totalVideos) * 100);
         } else {

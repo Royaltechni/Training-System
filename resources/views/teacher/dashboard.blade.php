@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
+@if(app()->environment(['local', 'testing']))
+<div class="mb-6 rounded-xl border border-amber-400 p-4" dir="rtl">
+    <a href="{{ route('teacher.payment-simulation') }}" class="font-bold text-amber-500">تجربة الدفع والتسجيل — محاكاة بدون أموال حقيقية</a>
+</div>
+@endif
 <div class="space-y-8 animate-fadeIn">
     <!-- Header -->
     <div>
