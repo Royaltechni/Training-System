@@ -121,6 +121,9 @@
                             </div>
                             
                             <div class="flex items-center space-x-2 space-x-reverse shrink-0">
+                                @if($video->bunny_video_id)
+                                    <a href="{{ route('trainer.videos.preview', $video) }}" class="text-xs text-primary-400 hover:underline" aria-label="مشاهدة {{ $video->title }}">مشاهدة</a>
+                                @endif
                                 <span class="text-[10px] font-mono font-bold bg-slate-850 text-slate-400 px-2 py-0.5 rounded border border-slate-800">
                                     {{ floor($video->duration_seconds / 60) }}:{{ sprintf('%02d', $video->duration_seconds % 60) }} دقيقة
                                 </span>

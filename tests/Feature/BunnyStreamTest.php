@@ -157,4 +157,35 @@ class BunnyStreamTest extends TestCase
         $this->postJson(route('trainer.videos.delete', $video))->assertStatus(502);
         $this->assertDatabaseHas('videos', ['id' => $video->id]);
     }
+
+    public function test_trainer_can_open_ready_video_from_course_list(): void
+    {
+        $course = $this->course();
+        $video = $this->video($course);
+        $video->update(['title' => 'test', 'stream_status' => 'ready']);
+        $this->get(route('trainer.courses.edit', $course))->assertOk()
+            ->assertSee(route('trainer.videos.preview', $video));
+        $this->get(route('trainer.videos.preview', $video))->assertOk()
+            ->assertSee('test')->assertSee('bunny-player')->assertSee('player.mediadelivery.net')
+            ->assertDontSee('private-token')->assertHeader('Cache-Control', 'no-store, private');
+        Http::assertNothingSent();
+    }
+
+    public function test_preview_reconciles_processing_and_does_not_play_unfinished_upload(): void
+    {
+        $video = $this->video($this->course());
+        Http::fake(['video.bunnycdn.com/*' => Http::sequence()
+            ->push(['status' => 3])->push(['status' => 4, 'length' => 60])]);
+        $this->get(route('trainer.videos.preview', $video))->assertOk()
+            ->assertSee('جارٍ تجهيز الفيديو')->assertDontSee('id="bunny-player"', false);
+        $this->get(route('trainer.videos.preview', $video))->assertOk()->assertSee('bunny-player');
+    }
+
+    public function test_another_trainer_cannot_preview_video_or_query_provider(): void
+    {
+        $video = $this->video($this->course());
+        $this->actingAs(User::factory()->create(['role' => 'trainer']));
+        $this->get(route('trainer.videos.preview', $video))->assertForbidden();
+        Http::assertNothingSent();
+    }
 }

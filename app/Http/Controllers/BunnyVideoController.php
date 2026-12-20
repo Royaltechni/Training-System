@@ -9,6 +9,21 @@ use Illuminate\Http\Request;
 
 class BunnyVideoController extends Controller
 {
+    public function preview(Video $video, BunnyStream $bunny)
+    {
+        abort_unless($video->course->trainer_id === auth()->id(), 403);
+        abort_unless($video->bunny_video_id, 404);
+
+        if (! in_array($video->stream_status, ['ready', 'failed'], true)) {
+            $this->status($video, $bunny);
+        }
+
+        $embedUrl = $video->stream_status === 'ready' ? $bunny->embedUrl($video) : null;
+
+        return response()->view('trainer.video-preview', compact('video', 'embedUrl'))
+            ->header('Cache-Control', 'no-store');
+    }
+
     public function store(Request $request, Course $course, BunnyStream $bunny)
     {
         abort_unless($course->trainer_id === auth()->id(), 403);

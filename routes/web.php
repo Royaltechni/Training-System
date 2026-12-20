@@ -86,6 +86,7 @@ Route::middleware(['auth'])->group(function () {
         // Course Management
         Route::post('/courses', [TrainerController::class, 'storeCourse'])->name('trainer.courses.store');
         Route::get('/courses/{course}/edit', [TrainerController::class, 'editCourse'])->name('trainer.courses.edit');
+        Route::get('/videos/{video}/preview', [\App\Http\Controllers\BunnyVideoController::class, 'preview'])->name('trainer.videos.preview');
         Route::post('/courses/{course}', [TrainerController::class, 'updateCourse'])->name('trainer.courses.update');
 
         // Video Uploads (Guarded by dynamic permission upload_videos)
