@@ -21,28 +21,12 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        // if (Auth::attempt($credentials, $request->boolean('remember'))) {
-        //     $request->session()->regenerate();
-        //     return $this->redirectUser(Auth::user());
-        // }
-
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-
-            $user = Auth::user();
-
-            // السماح للـ Super Admin فقط
-            if ($user->role !== 'super_admin') {
-                Auth::logout();
-
-                return back()->withErrors([
-                    'email' => 'ليس لديك صلاحية لتسجيل الدخول.',
-                ])->onlyInput('email');
-            }
-
             $request->session()->regenerate();
-
-            return redirect()->route('admin.dashboard');
+            return $this->redirectUser(Auth::user());
         }
+
+   
 
         return back()->withErrors([
             'email' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
