@@ -76,39 +76,19 @@
                             </div>
                             
                             <div>
-                                <label for="video_type" class="block text-[10px] font-semibold text-slate-400 mb-1">طريقة الرفع</label>
-                                <select name="video_type" id="video_type" required onchange="toggleVideoSource()"
-                                    class="w-full px-3 py-2 bg-slate-950/50 border border-slate-800 focus:border-primary-500 rounded-xl text-xs text-white focus:outline-none">
-                                    <option value="url" selected>رابط خارجي (Vimeo / MP4 / Youtube)</option>
-                                    <option value="file">رفع ملف محلي (MP4 / WebM)</option>
-                                    <option value="bunny" @disabled(!app(\App\Services\BunnyStream::class)->configured())>رفع فيديو كبير إلى Bunny Stream</option>
-                                </select>
-                            </div>
-
-                            <div>
                                 <label for="duration_seconds" class="block text-[10px] font-semibold text-slate-400 mb-1">مدة الفيديو (بالثواني)</label>
                                 <input type="number" name="duration_seconds" id="duration_seconds" required min="1" placeholder="مثال: 180"
                                     class="w-full px-3 py-2 bg-slate-950/50 border border-slate-800 focus:border-primary-500 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none text-left" dir="ltr">
                             </div>
 
-                            <!-- URL Input -->
-                            <div class="col-span-2" id="video-url-container">
-                                <label for="video_url" class="block text-[10px] font-semibold text-slate-400 mb-1">رابط الفيديو (URL)</label>
-                                <input type="url" name="video_url" id="video_url" placeholder="https://domain.com/video.mp4"
-                                    class="w-full px-3 py-2 bg-slate-950/50 border border-slate-800 focus:border-primary-500 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none text-left" dir="ltr">
-                            </div>
-
                             <!-- File Input -->
-                            <div class="col-span-2 hidden" id="video-file-container">
-                                <label for="video_file" id="video-file-label" class="block text-[10px] font-semibold text-slate-400 mb-1">اختر ملف الفيديو (الحد الأقصى 50MB للرفع المحلي)</label>
-                                <input type="file" name="video_file" id="video_file" accept="video/*"
+                            <div class="col-span-2" id="video-file-container">
+                                <label for="video_file" id="video-file-label" class="block text-[10px] font-semibold text-slate-400 mb-1">اختر ملف الفيديو</label>
+                                <input type="file" name="video_file" id="video_file" accept="video/*" required
                                     class="w-full px-3 py-1.5 bg-slate-950/50 border border-slate-800 focus:border-primary-500 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none">
                             </div>
                         </div>
 
-                        @unless(app(\App\Services\BunnyStream::class)->configured())
-                            <p class="text-xs text-amber-400">رفع الفيديوهات الكبيرة متاح بعد تفعيل خدمة Bunny Stream بواسطة مدير المنصة.</p>
-                        @endunless
                         <p id="bunny-upload-status" role="status" aria-live="polite" class="text-xs text-primary-400"></p>
                         <progress id="bunny-upload-progress" max="100" value="0" class="hidden w-full"></progress>
                         <button id="bunny-upload-pause" type="button" class="hidden text-xs text-amber-400">إيقاف مؤقت</button>
@@ -306,29 +286,6 @@
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 <script src="{{ asset('js/bunny-upload.js') }}" defer></script>
 <script>
-    function toggleVideoSource() {
-        const type = document.getElementById('video_type').value;
-        const urlContainer = document.getElementById('video-url-container');
-        const fileContainer = document.getElementById('video-file-container');
-        const urlInput = document.getElementById('video_url');
-        const fileInput = document.getElementById('video_file');
-
-        document.getElementById('video-file-label').textContent = type === 'bunny'
-            ? 'اختر الفيديو — رفع مباشر مع استكمال عند انقطاع الاتصال'
-            : 'اختر ملف الفيديو (الحد الأقصى 50MB للرفع المحلي)';
-        if (type === 'file' || type === 'bunny') {
-            urlContainer.classList.add('hidden');
-            fileContainer.classList.remove('hidden');
-            urlInput.required = false;
-            fileInput.required = true;
-        } else {
-            urlContainer.classList.remove('hidden');
-            fileContainer.classList.add('hidden');
-            urlInput.required = true;
-            fileInput.required = false;
-        }
-    }
-
     function toggleQuestionOptions() {
         const type = document.getElementById('question_type').value;
         const tfContainer = document.getElementById('correct-answer-tf-container');
@@ -385,10 +342,7 @@
 
     // Run on startup
     document.addEventListener('DOMContentLoaded', () => {
-        if(document.getElementById('video_type')) {
-            toggleVideoSource();
-        }
-        if(document.getElementById('question_type')) {
+if(document.getElementById('question_type')) {
             toggleQuestionOptions();
         }
     });

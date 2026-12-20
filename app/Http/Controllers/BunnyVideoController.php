@@ -14,6 +14,9 @@ class BunnyVideoController extends Controller
         abort_unless($course->trainer_id === auth()->id(), 403);
         $data = $request->validate([
             'title' => 'required|string|max:255',
+            'video_type' => 'sometimes|in:bunny',
+            'video_url' => 'prohibited',
+            'video_file' => 'prohibited',
             'duration_seconds' => 'required|integer|min:1',
             'sort_order' => 'nullable|integer|min:1',
             'resume_id' => 'nullable|integer',

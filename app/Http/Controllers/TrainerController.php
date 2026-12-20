@@ -67,47 +67,8 @@ class TrainerController extends Controller
     // Videos Management
     public function storeVideo(Request $request, Course $course)
     {
-        if ($course->trainer_id !== auth()->id()) {
-            abort(403);
-        }
-
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'video_type' => 'required|in:url,file',
-            'video_url' => 'nullable|required_if:video_type,url|url',
-            'video_file' => 'nullable|required_if:video_type,file|file|mimes:mp4,mov,ogg,qt|max:50000', // max 50MB
-            'duration_seconds' => 'required|integer|min:1',
-            'sort_order' => 'nullable|integer',
-        ]);
-
-        $videoPath = '';
-
-        if ($request->video_type === 'file' && $request->hasFile('video_file')) {
-            $file = $request->file('video_file');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            
-            // Save inside public/uploads/videos directly for easy local display
-            $destinationPath = public_path('uploads/videos');
-            if (!File::exists($destinationPath)) {
-                File::makeDirectory($destinationPath, 0755, true);
-            }
-            $file->move($destinationPath, $fileName);
-            $videoPath = '/uploads/videos/' . $fileName;
-        } else {
-            $videoPath = $request->video_url;
-        }
-
-        Video::create([
-            'course_id' => $course->id,
-            'title' => $request->title,
-            'video_path' => $videoPath,
-            'duration_seconds' => $request->duration_seconds,
-            'sort_order' => $request->sort_order ?? ($course->videos()->count() + 1),
-        ]);
-
-        return back()->with('success', 'تم إضافة الفيديو بنجاح.');
+        return app(BunnyVideoController::class)->store($request, $course, app(\App\Services\BunnyStream::class));
     }
-
     public function deleteVideo(Video $video)
     {
         if ($video->course->trainer_id !== auth()->id()) {

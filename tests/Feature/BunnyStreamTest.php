@@ -59,6 +59,48 @@ class BunnyStreamTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_normal_upload_route_uses_bunny_and_rejects_local_or_external_sources(): void
+    {
+        $course = $this->course();
+        foreach (['file', 'url'] as $type) {
+            $this->postJson(route('trainer.videos.store', $course), [
+                'title' => 'Lesson', 'duration_seconds' => 60, 'video_type' => $type,
+            ])->assertUnprocessable();
+        }
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('videos', 0);
+        Http::fake(['video.bunnycdn.com/*' => Http::response(['guid' => $this->guid])]);
+        $this->postJson(route('trainer.videos.store', $course), [
+            'title' => 'Lesson', 'duration_seconds' => 60,
+        ])->assertOk()->assertJsonPath('videoId', $this->guid);
+        $this->assertDatabaseHas('videos', ['video_path' => '', 'bunny_video_id' => $this->guid]);
+    }
+
+    public function test_local_migration_preserves_lesson_and_source_and_is_repeatable(): void
+    {
+        $course = $this->course();
+        $directory = public_path('uploads/videos');
+        if (! is_dir($directory)) mkdir($directory, 0755, true);
+        $path = $directory.'/migration-test-'.uniqid().'.mp4';
+        file_put_contents($path, 'video bytes');
+        try {
+            $video = $course->videos()->create([
+                'title' => 'Legacy', 'video_path' => '/uploads/videos/'.basename($path),
+                'duration_seconds' => 60,
+            ]);
+            Http::fake(['video.bunnycdn.com/*' => Http::sequence()
+                ->push(['guid' => $this->guid])->push(['success' => true])]);
+            $this->artisan('bunny:migrate-local')->assertSuccessful();
+            $this->assertSame($this->guid, $video->fresh()->bunny_video_id);
+            $this->assertSame('processing', $video->fresh()->stream_status);
+            $this->assertFileExists($path);
+            $this->artisan('bunny:migrate-local')->assertSuccessful();
+            Http::assertSentCount(2);
+        } finally {
+            unlink($path);
+        }
+    }
+
     public function test_resume_reuses_the_same_video_without_creating_another_remote_video(): void
     {
         $course = $this->course();

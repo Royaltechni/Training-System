@@ -1,6 +1,6 @@
 (() => {
     const form = document.getElementById('video-upload-form');
-    if (!form) return;
+
     const status = document.getElementById('bunny-upload-status');
     const progress = document.getElementById('bunny-upload-progress');
     const pause = document.getElementById('bunny-upload-pause');
@@ -15,7 +15,7 @@
     window.addEventListener('beforeunload', event => {
         if (busy) { event.preventDefault(); event.returnValue = ''; }
     });
-    pause.addEventListener('click', async () => {
+    pause?.addEventListener('click', async () => {
         if (!upload) return;
         if (paused) {
             upload.start();
@@ -26,8 +26,7 @@
         }
         paused = !paused;
     });
-    form.addEventListener('submit', async event => {
-        if (document.getElementById('video_type').value !== 'bunny') return;
+    form?.addEventListener('submit', async event => {
         event.preventDefault();
         if (busy) return;
         const file = document.getElementById('video_file').files[0];
